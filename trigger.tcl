@@ -36,7 +36,7 @@ proc trigger {cmd type args} {
     set str [lindex $args 0]
 
     if {$cmd == "on"} {
-        if [catch {lappend trigger($type) $str}] {
+        if {[catch {lappend trigger($type) $str}]} {
             # No triggers for type yet
             set trigger($type) [list $str]
         }
@@ -44,7 +44,7 @@ proc trigger {cmd type args} {
     }
 
     if {$cmd == "remove"} {
-        if ![catch {set list $trigger($type)}] {
+        if {![catch {set list $trigger($type)}]} {
             lremove list $str
             set trigger($type) $list
         }

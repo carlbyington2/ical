@@ -32,7 +32,7 @@ proc time2text {time} {
     set hour [expr {($time/60) % 24}]
 
     set mer  ""
-    if [cal option AmPm] {
+    if {[cal option AmPm]} {
         if {$hour >= 12} {
             set mer pm
             incr hour -12
@@ -50,7 +50,7 @@ proc time2text {time} {
 #           $header is prepended to beginning of appt.
 #           $indent is prepended to beginning of every line except the first.
 proc item2text {d item {header " * "} {indent "   "} {wrap 40}} {
-    if [$item is appt] {
+    if {[$item is appt]} {
         set start [time2text [$item starttime $d]]
         set finish [time2text [expr {[$item starttime $d]+[$item length]}]]
         set header "$header$start to $finish\n$indent"

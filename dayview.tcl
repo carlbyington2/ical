@@ -128,19 +128,19 @@ method DayView set_date {date} {
 }
 
 method DayView check_selection {args} {
-    if [string compare [ical_view] $self] {
+    if {[ical_view] ne $self} {
         # This is not the current view
         $self clear_selection
         return
     }
 
-    if [catch {set i [ical_find_selection]}] {
+    if {[catch {set i [ical_find_selection]}]} {
         # No current selection
         $self clear_selection
         return
     }
 
-    if ![string compare $i $slot(sel)] {
+    if {$i eq $slot(sel)} {
         # Already selected
         return
     }
@@ -148,7 +148,7 @@ method DayView check_selection {args} {
     # Need to clear old selection
     $self clear_selection
 
-    if [$i contains $slot(date)] {
+    if {[$i contains $slot(date)]} {
         # Item exists on current date
         $self set_selection $i
     }
@@ -225,7 +225,7 @@ method DayView config_status {} {
         }
 
         set type ""
-        if [string compare [$item type] ""] {
+        if {[$item type] ne ""} {
             set type [$item describe_repeat]
             if {[string length $type] > 30} {
                 set type "[string range $type 0 26]..."
@@ -383,7 +383,7 @@ proc ical_fill_includes {add menu action {exclude_main ""}} {
 
     $menu delete 0 last
 
-    if ![string length $exclude_main] {
+    if {![string length $exclude_main]} {
       $add $menu [ical_title [cal main]] [list $action [cal main]]
       $menu add separator
     }
@@ -392,8 +392,8 @@ proc ical_fill_includes {add menu action {exclude_main ""}} {
     set last_dir {}
     foreach f [lsort $list] {
         set d [file dirname $f]
-        if [string compare $last_dir $d] {
-            if [string compare $last_dir {}] {$menu add separator}
+        if {$last_dir ne $d} {
+            if {$last_dir ne {}} {$menu add separator}
             set last_dir $d
         }
         $add $menu [ical_title $f] [list $action $f]

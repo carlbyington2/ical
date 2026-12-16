@@ -8,18 +8,18 @@
 # Source this code from user.tcl
 
 #### Definitions of useful routines for older versions of ical ####
-if [string compare [info commands require] require] {
+if {[info commands require] ne "require"} {
     proc require {proc} {
-        if ![string compare [info commands $proc] $proc] return
+        if {[info commands $proc] eq $proc} return
 
         global auto_index
-        if [info exists auto_index($proc)] {
+        if {[info exists auto_index($proc)]} {
             uplevel #0 $auto_index($proc)
         }
     }
 }
 
-if [string compare [info commands rename_method] rename_method] {
+if {[info commands rename_method] ne "rename_method"} {
     proc rename_method {class old new} {
         upvar #0 [set class]_ops ops
         set ops($new) $ops($old)
@@ -36,7 +36,7 @@ rename_method DateEditor load_month orig_load_month
 method DateEditor load_month {} {
     $self orig_load_month
 
-    if ![winfo exists $slot(window).weeknums] {
+    if {![winfo exists $slot(window).weeknums]} {
         $self make_weeknums
     }
     $self update_weeknums
@@ -120,7 +120,7 @@ proc wd_first {date} {
     set wd_month [date month $date]
     set wd_cnt 1
     while {$wd_cnt < $wd_month} {
-        if ![catch {date make 1 $wd_cnt $wd_year}] {
+        if {![catch {date make 1 $wd_cnt $wd_year}]} {
            set wd_days [expr {$wd_days + [date monthsize [date make 1 $wd_cnt $wd_year]]}]
         } else {
            set wd_days 30
@@ -134,14 +134,14 @@ proc wd_first {date} {
     set wd_prev_days 0
     set wd_cnt 1
     while {$wd_cnt <= 12} {
-          if ![catch {date make 1 $wd_cnt $wd_prev_year}] {
+          if {![catch {date make 1 $wd_cnt $wd_prev_year}]} {
              set wd_prev_days [expr {$wd_prev_days + [date monthsize [date make 1 $wd_cnt $wd_prev_year]]}]
           } else {
              set wd_prev_days 30
           }
           incr wd_cnt
     }
-    if ![catch {date make 1 1 $wd_prev_year}] {
+    if {![catch {date make 1 1 $wd_prev_year}]} {
        set wd_prev_first [date weekday [date make 1 1 $wd_prev_year]]
     } else {
        set wd_prev_first 1
@@ -169,7 +169,7 @@ proc wd_first {date} {
     }
     if {$wd_month == 12} {
        set wd_prev_days [expr {$wd_days - 7 + [date monthsize $date]}]
-       if ![catch {date make 1 1 [expr {$wd_year +1}]}] {
+       if {![catch {date make 1 1 [expr {$wd_year +1}]}]} {
           set wd_prev_first [date weekday [date make 1 1 [expr {$wd_year + 1}]]]
        } else {
           set wd_prev_first 1
@@ -191,7 +191,7 @@ proc wd_first {date} {
 
 proc wd_last {date} {
     set wd_last [date monthsize $date]
-    if [cal option MondayFirst] {
+    if {[cal option MondayFirst]} {
        set wd_last [expr {$wd_last+(([date weekday [date make 1 [date month $date] [date year $date]]]+5) % 7) - 1}]
     } else {
        set wd_last [expr {$wd_last+(([date weekday [date make 1 [date month $date] [date year $date]]]) -2 )}]

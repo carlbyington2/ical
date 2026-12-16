@@ -10,7 +10,7 @@ proc get_colors {leader calname colors} {
     set gcolors(done) -1
     set f .gcolors
 
-    if ![winfo exists $f] {
+    if {![winfo exists $f]} {
         toplevel $f -class Dialog
         wm iconname $f Colors
         wm protocol $f WM_DELETE_WINDOW {set gcolors(done) 0}

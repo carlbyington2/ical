@@ -14,7 +14,7 @@
 
 proc tkCanvasBindings {tag} {
     bind $tag <KeyPress> {
-        if [string compare %A {}] {
+        if {[string compare %A {}]} {
             tkCanvasMod %W tkCanvasInsert %W %A
         }
     }
@@ -65,7 +65,7 @@ proc tkCanvasBindings {tag} {
     }
 
     global tk_strictMotif
-    if $tk_strictMotif return
+    if {$tk_strictMotif} return
 
     # Emacs-style keybindings
     bind $tag <Control-a> {
@@ -217,7 +217,7 @@ proc tkCanvasInsert {w str} {
 
 proc tkCanvasDeleteCharBackward {w} {
     set i [$w focus]
-    if [catch {$w dchars $i sel.first sel.last}] {
+    if {[catch {$w dchars $i sel.first sel.last}]} {
         set index [$w index $i insert]
         if {$index > 0} {$w dchars $i [expr {$index-1}]}
     }
@@ -225,7 +225,7 @@ proc tkCanvasDeleteCharBackward {w} {
 
 proc tkCanvasDeleteCharForward {w} {
     set i [$w focus]
-    if [catch {$w dchars $i sel.first sel.last}] {
+    if {[catch {$w dchars $i sel.first sel.last}]} {
         $w dchars $i insert
     }
 }
@@ -277,11 +277,11 @@ proc tkCanvasCopyRegion {w} {
 }
 
 proc tkCanvasPaste {w} {
-    if [catch {set sel [selection get -displayof $w]}] {
+    if {[catch {set sel [selection get -displayof $w]}]} {
         catch {set sel [selection get -displayof $w -selection CLIPBOARD]}
     }
 
-    if [info exists sel] {
+    if {[info exists sel]} {
         $w insert [$w focus] insert $sel
     }
 }

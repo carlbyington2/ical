@@ -48,12 +48,12 @@ proc fs_filename {n} {
 proc fs_goto {n str} {
     global fs
 
-    if [catch {file isdirectory $str}] {
+    if {[catch {file isdirectory $str}]} {
         # Tilde-expansion problems
         return
     }
 
-    if [file isdirectory $str] {
+    if {[file isdirectory $str]} {
         _fs_cd $n $str
         return
     }
@@ -85,7 +85,7 @@ proc _fs_canonicalize {n dir} {
     if {($leader != "~") && ($leader != "/")} {
         # Name is relative
         set dirlist [split $dir "/"]
-        if [catch {set dir [pwd]}] {set dir /}
+        if {[catch {set dir [pwd]}]} {set dir /}
 
         foreach component $dirlist {
             if {$component != "."} {
@@ -126,13 +126,13 @@ proc _fs_rescan {n} {
     # Fill children list
     set dir $fs($n:directory)
     set contents {}
-    if $fs($n:all) {
+    if {$fs($n:all)} {
         catch {set contents [lsort [glob -nocomplain $dir/.* $dir/*]]}
     } else {
         catch {set contents [lsort [glob -nocomplain $dir/*]]}
         set tmp {}
         foreach file $contents {
-            if ![string match *~ $file] {
+            if {![string match *~ $file]} {
                 lappend tmp $file
             }
         }
@@ -196,7 +196,7 @@ proc _fs_change_file {n} {
     set file [_fs_descend $fs($n:directory) $fs($n:child)]
 
     catch {
-        if [file isdirectory $file] {
+        if {[file isdirectory $file]} {
             _fs_cd $n $file
             return
         }
@@ -208,7 +208,7 @@ proc _fs_change_file {n} {
 proc _fs_complete {n} {
     set str [$n.entry get]
 
-    if [string match */ $str] {
+    if {[string match */ $str]} {
         set str [string range $str 0 [expr {[string length $str]-2}]]
     }
 

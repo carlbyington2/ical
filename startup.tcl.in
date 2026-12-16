@@ -15,7 +15,7 @@ proc ical_init {} {
     # Make sure there is "HOME" environment variable so that
     # explicit tilde expansion with "file tildeexpand" does not fail.
     global env
-    if ![info exists env(HOME)] {set env(HOME) "/"}
+    if {![info exists env(HOME)]} {set env(HOME) "/"}
 
     # Initialize options
     global ical
@@ -34,8 +34,8 @@ proc ical_init {} {
     set ical(timezone)          [ical_default_timezone]
 
     # Handle environment variables
-    if [info exists env(ICAL_LIBRARY)] {set ical(library) $env(ICAL_LIBRARY)}
-    if [info exists env(CALENDAR)] {
+    if {[info exists env(ICAL_LIBRARY)]} {set ical(library) $env(ICAL_LIBRARY)}
+    if {[info exists env(CALENDAR)]} {
         set ical(calendar) $env(CALENDAR)
     } else {
         set ical(calendar) [ical_expand_file_name [file tildeexpand ~/.calendar]]
@@ -48,10 +48,10 @@ proc ical_init {} {
                    $auto_path]
 
     global have_tk
-    set have_tk [string compare [info commands tk] ""]
+    set have_tk [expr {[info commands tk] ne ""}]
 
     support_init
-    if $have_tk ical_tk_init
+    if {$have_tk} ical_tk_init
 }
 
 proc scrollbar_width {} {
@@ -96,7 +96,7 @@ proc ical_tk_init {} {
 
     # Handle geometry value already parsed by Tk
     global geometry ical
-    if [info exists geometry] {set ical(geometry) $geometry}
+    if {[info exists geometry]} {set ical(geometry) $geometry}
 
     # Load Tk support code
     tk_support_init

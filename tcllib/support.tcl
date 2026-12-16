@@ -6,10 +6,10 @@
 
 # Load the specified proc if it has not already been loaded
 proc require {proc} {
-    if ![string compare [info commands $proc] $proc] return
+    if {[info commands $proc] eq $proc} return
 
     global auto_index
-    if [info exists auto_index($proc)] {
+    if {[info exists auto_index($proc)]} {
         uplevel #0 $auto_index($proc)
     }
 }
@@ -19,7 +19,7 @@ proc redefine_proc {proc code} {
     # Resurrect argument list
     set args {}
     foreach a [info args $proc] {
-        if [info default $proc $a def] {
+        if {[info default $proc $a def]} {
             lappend args [list $a $def]
         } else {
             lappend args $a
@@ -40,7 +40,7 @@ proc before_proc {proc code} {
 
 #### Special options ####
 proc tcllib_load_options {} {
-    if [string match *color* [winfo screenvisual .]] {
+    if {[string match *color* [winfo screenvisual .]]} {
         set small_bd 1
         set big_bd 2
     } else {
@@ -96,18 +96,18 @@ proc make_buttons {frame default spec} {
 
 # Set geometry so that toplevel shows up in same virtual window as leader
 proc set_geometry {leader w g} {
-    if ![regexp {^([+-])([0-9]+)([+-])([0-9]+)$} $g junk sx x sy y] {
+    if {![regexp {^([+-])([0-9]+)([+-])([0-9]+)$} $g junk sx x sy y]} {
         return
     }
 
-    if ![string compare $sx -] {
+    if {$sx eq "-"} {
         set x [expr {[winfo screenwidth $w] - $x}]
     }
-    if ![string compare $sy -] {
+    if {$sy eq "-"} {
         set y [expr {[winfo screenheight $w] - $y}]
     }
 
-    if ![string compare $leader {}] {
+    if {$leader eq {}} {
         set leader $w
     }
     set x [expr {$x - [winfo vrootx $leader]}]
@@ -152,7 +152,7 @@ proc dialog_run {leader window var {focuswin ""}} {
     wm transient $window $leader
     wm deiconify $window
 
-    if ![string compare $focuswin {}] {set focuswin $window}
+    if {$focuswin eq {}} {set focuswin $window}
     set oldfocus [focus]
     catch {grab set $window}
     focus $focuswin
@@ -183,11 +183,11 @@ proc text_height {font text {pad 0}} {
 # effects - Load cache with width and height of "text" rendered in "font".
 proc text_cache_load {font text} {
     global font_cache
-    if [info exists font_cache(w:$font,$text)] return
+    if {[info exists font_cache(w:$font,$text)]} return
 
     # Get the width
     set f .__text_loader
-    if ![winfo exists $f] {canvas $f}
+    if {![winfo exists $f]} {canvas $f}
 
     set i [$f create text 0 0 -text $text -font $font]
     set b [$f bbox $i]
@@ -200,13 +200,13 @@ proc text_cache_load {font text} {
 # effects - Return true iff specified font exists.
 proc font_exists {font} {
     global font_cache
-    if ![info exists font_cache(exists:$font)] {
+    if {![info exists font_cache(exists:$font)]} {
         # Have not checked this font yet.  Try to use it.
         set f .__font_loader
-        if ![winfo exists $f] {label $f -text X}
+        if {![winfo exists $f]} {label $f -text X}
 
         set font_cache(exists:$font) 0
-        if ![catch {set i [$f configure -font $font]}] {
+        if {![catch {set i [$f configure -font $font]}]} {
             set font_cache(exists:$font) 1
         }
     }
@@ -217,13 +217,13 @@ proc font_exists {font} {
 # effects - Return true iff specified color exists.
 proc color_exists {color} {
     global color_cache
-    if ![info exists color_cache(exists:$color)] {
+    if {![info exists color_cache(exists:$color)]} {
         # Have not checked this color yet.  Try to use it.
         set f .__font_loader
-        if ![winfo exists $f] {label $f -text X}
+        if {![winfo exists $f]} {label $f -text X}
 
         set color_cache(exists:$color) 0
-        if ![catch {set i [$f configure -foreground $color]}] {
+        if {![catch {set i [$f configure -foreground $color]}]} {
             set color_cache(exists:$color) 1
         }
     }
@@ -249,7 +249,7 @@ proc stack_trace {} {
 # effects Read contents of file and return as a string.
 proc file_read {file} {
     set input [open $file r]
-    if [catch {set string [read -nonewline $input]} result] {
+    if {[catch {set string [read -nonewline $input]} result]} {
         catch {close $input}
         error $result
     }

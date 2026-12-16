@@ -79,7 +79,7 @@ proc class_kill {object} {
     set c [$object class]
     while 1 {
         $c.destructor $c $object
-        if ![info exists superclass($c)] break
+        if {![info exists superclass($c)]} break
         set c $superclass($c)
     }
 
@@ -135,6 +135,6 @@ proc _o_class_create {C self} {
 #### Making sure a proc is defined ####
 
 proc require {procname} {
-    if ![string compare [info commands $procname] $procname] return
+    if {[info commands $procname] eq $procname} return
     auto_load $procname
 }

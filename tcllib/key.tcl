@@ -64,7 +64,7 @@ proc keyentry_redisplay {name} {
 
 proc keyentry_key {name k} {
     # Ignore keys like Alt_L, Meta_R, ...
-    if [regexp {_[LR]>$} $k] {return}
+    if {[regexp {_[LR]>$} $k]} {return}
 
     global key
     set key($name,value) "$key($name,value)$k"

@@ -72,13 +72,13 @@ method Alarmer recompute {} {
     set midnight [$self midnight]
 
     cal query $today $today i d {
-        if [$i is appt] {
+        if {[$i is appt]} {
             $self appt $i [expr {$midnight+[$i starttime $today]*60}] $now
         }
     }
 
     cal query [expr {$today+1}] [expr {$today+1}] i d {
-        if [$i is appt] {
+        if {[$i is appt]} {
             $self appt $i [expr {$midnight+(24*60*60)+[$i starttime [expr {$today+1}]]*60}] $now
         }
     }
@@ -86,18 +86,18 @@ method Alarmer recompute {} {
 
 # effects - Merge newly added item into pending list
 method Alarmer add {item} {
-    if ![$item is appt] return
-    if [cal option -calendar [$item calendar] IgnoreAlarms] return
+    if {![$item is appt]} return
+    if {[cal option -calendar [$item calendar] IgnoreAlarms]} return
 
     set now [ical_time now]
     set midnight [$self midnight]
 
     set today [date today]
-    if [$item contains $today] {
+    if {[$item contains $today]} {
         $self appt $item [expr {$midnight+[$item starttime $today]*60}] $now
     }
 
-    if [$item contains [expr {$today+1}]] {
+    if {[$item contains [expr {$today+1}]]} {
         $self appt $item [expr {$midnight+(24*60*60)+[$item starttime [expr {$today+1}]]*60}] $now
     }
 }
@@ -124,9 +124,9 @@ method Alarmer midnight {} {
 #       time            time of occurrence
 #       now             current time
 method Alarmer appt {appt time now} {
-    if [cal option -calendar [$appt calendar] IgnoreAlarms] return
+    if {[cal option -calendar [$appt calendar] IgnoreAlarms]} return
 
-    if [catch {set alarms [$appt alarms]}] {
+    if {[catch {set alarms [$appt alarms]}]} {
         set alarms $slot(alarms)
     }
 
@@ -177,7 +177,7 @@ method Alarmer fire {} {
 
         # If alarms are shut off for this item, then ignore
         set uid [list [$item uid] [$item text] [$item starttime [date today]]]
-        if [info exists slot(shutup:$uid)] {
+        if {[info exists slot(shutup:$uid)]} {
             continue
         }
 
@@ -283,7 +283,7 @@ proc AN_shutup {object} {
 #          specified item.
 proc AN_item_kill {object item} {
     catch {
-        if ![string compare [$object item] $item] {
+        if {[$object item] eq $item} {
             class_kill $object
         }
     }

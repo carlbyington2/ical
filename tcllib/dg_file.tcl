@@ -18,7 +18,7 @@ proc get_file_name {leader title message var {init {}}} {
     file_make
 
     set result [file_interact $leader $title $message $init]
-    if $result {
+    if {$result} {
         upvar $var returnVar
         set returnVar [fs_filename .file_dialog.box]
     }
@@ -28,7 +28,7 @@ proc get_file_name {leader title message var {init {}}} {
 proc file_make {} {
     global file_done
     set f .file_dialog
-    if [winfo exists $f] return
+    if {[winfo exists $f]} return
 
     toplevel $f -class Dialog
     wm title $f Dialog
@@ -66,7 +66,7 @@ proc file_interact {leader title message init} {
     # Fix dialog contents
     $f.text configure -text $message
     wm title $f $title
-    if [string compare $init {}] {
+    if {$init ne {}} {
         fs_goto $f.box $init
     }
 
@@ -80,7 +80,7 @@ proc file_interact {leader title message init} {
 proc file_done_check {} {
     global file_done
 
-    if ![file isdirectory [fs_filename .file_dialog.box]] {
+    if {![file isdirectory [fs_filename .file_dialog.box]]} {
         set file_done 1
     }
 }

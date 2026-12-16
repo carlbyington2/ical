@@ -46,7 +46,7 @@ pack .msg -side top -fill both -expand 1
 pack .bot -side bottom -fill x
 
 proc run_script {f} {
-    if [catch {source $f} msg] {
+    if {[catch {source $f} msg]} {
 	puts stderr $msg
     }
 }

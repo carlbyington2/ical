@@ -57,7 +57,7 @@ class ItemListing {} {
 }
 
 method ItemListing destructor {} {
-    if $slot(mainwindow) {
+    if {$slot(mainwindow)} {
         destroy .
     } else {
         destroy .$self
@@ -105,7 +105,7 @@ method ItemListing calendar {calendar} {
 
     set sep ""
     cal incalendar $calendar i {
-        if [catch {set date [$i first]}] {
+        if {[catch {set date [$i first]}]} {
             continue
         }
 
@@ -128,7 +128,7 @@ method ItemListing calendar {calendar} {
 # effects - Adjust size of window to size of contents
 method ItemListing resize {} {
     set end [.$self.display index end]
-    if ![regexp {^([0-9]+)\.([0-9]+)$} $end junk line char] {
+    if {![regexp {^([0-9]+)\.([0-9]+)$} $end junk line char]} {
         # Could not get text size!
         # Use default height
         set height 20

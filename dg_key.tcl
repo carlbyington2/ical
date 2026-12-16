@@ -19,7 +19,7 @@ proc define_key {leader var} {
     defkey_make
 
     set result [defkey_interact $leader]
-    if $result {
+    if {$result} {
         set key [keyentry_get .defkey.key]
         set val [.defkey.val get]
 
@@ -32,7 +32,7 @@ proc define_key {leader var} {
 proc defkey_make {} {
     global defkey
     set f .defkey
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f "Define Key"
@@ -114,7 +114,7 @@ proc defkey_interact {leader} {
     }
 
     # Start off without help message
-    if $defkey(help) {defkey_help_toggle}
+    if {$defkey(help)} {defkey_help_toggle}
 
     # Run dialog
     set defkey(done) -1
@@ -137,7 +137,7 @@ proc defkey_changed_command {args} {
     global defkey action_title
     set f .defkey
 
-    if [info exists action_title($defkey(cmd))] {
+    if {[info exists action_title($defkey(cmd))]} {
         $f.cmdinfo configure -text $action_title($defkey(cmd))
     } else {
         $f.cmdinfo configure -text ""
@@ -153,7 +153,7 @@ proc defkey_help_toggle {} {
     global defkey
 
     set f .defkey
-    if $defkey(help) {
+    if {$defkey(help)} {
         pack forget $f.top
         set defkey(help) 0
     } else {

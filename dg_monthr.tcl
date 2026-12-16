@@ -24,7 +24,7 @@ set mr_state(int)       {}
 
 proc monthrepeat {leader item anchor} {
     monthrepeat_init
-    if ![monthrepeat_interact $leader $item $anchor] {return 0}
+    if {![monthrepeat_interact $leader $item $anchor]} {return 0}
 
     # Modify item appropriately
     global mr_state
@@ -46,7 +46,7 @@ proc monthrepeat {leader item anchor} {
 
 proc monthrepeat_init {} {
     set f .mr_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f "Monthly Repetition"

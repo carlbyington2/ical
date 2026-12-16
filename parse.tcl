@@ -6,13 +6,13 @@
 proc item_parse {text {default_date ""}} {
     set type notice
     set date $default_date
-    if ![string compare $date ""] {set date [date today]}
+    if {$date eq ""} {set date [date today]}
 
-    if [date extract $text d j1 j2] {
+    if {[date extract $text d j1 j2]} {
         set date $d
     }
 
-    if [ical_time extract_range $text start finish j1 j2] {
+    if {[ical_time extract_range $text start finish j1 j2]} {
         set type appt
     } elseif {[ical_time extract_time $text start j1 j2]} {
         set finish [expr {$start + 60*60}]
@@ -20,7 +20,7 @@ proc item_parse {text {default_date ""}} {
         set type appt
     }
 
-    if ![string compare $type notice] {
+    if {$type eq "notice"} {
         set id [notice]
     } else {
         set id [appointment]

@@ -21,7 +21,7 @@ proc psmonth {output date} {
     set row 0
 
     # column heading
-    if [cal option MondayFirst] {
+    if {[cal option MondayFirst]} {
         puts $output "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
         set col [expr {($col - 1) % 7}]
     } else {

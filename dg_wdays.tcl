@@ -23,17 +23,17 @@ foreach i {1 2 3 4 5 6 7} {
 proc weekrepeat {leader item anchor} {
     ws_make
 
-    if ![ws_interact $leader $item $anchor] {return 0}
+    if {![ws_interact $leader $item $anchor]} {return 0}
 
     global ws_state
     if {$ws_state(int) == 1} {
         set list {}
         foreach i {1 2 3 4 5 6 7} {
-            if $ws_state($i) {lappend list $i}
+            if {$ws_state($i)} {lappend list $i}
         }
 
         if {[llength $list] == 0} {
-            if ![yes_or_no $leader {Should item be completely deleted?}] {
+            if {![yes_or_no $leader {Should item be completely deleted?}]} {
                 return 0
             }
         }
@@ -49,7 +49,7 @@ proc weekrepeat {leader item anchor} {
 
 proc ws_make {} {
     set f .ws_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f {Weekly Repetition}
@@ -71,7 +71,7 @@ proc ws_make {} {
     # Make set of weekdays
     global weekday_name
     set list {1 2 3 4 5 6 7}
-    if [cal option MondayFirst] {set list {2 3 4 5 6 7 1}}
+    if {[cal option MondayFirst]} {set list {2 3 4 5 6 7 1}}
     foreach i $list {
         checkbutton $f.w$i\
             -anchor w\

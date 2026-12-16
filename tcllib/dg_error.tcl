@@ -14,7 +14,7 @@
 set error_done 0
 
 proc error_notify {leader message {title Error}} {
-    if ![string compare [info commands tk] ""] {
+    if {[info commands tk] eq ""} {
         # Tk is not available
         puts stderr $message
         return
@@ -26,7 +26,7 @@ proc error_notify {leader message {title Error}} {
 
 proc error_make {} {
     set f .error_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f Error

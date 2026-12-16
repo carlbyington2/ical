@@ -21,7 +21,7 @@ proc get_number {leader title label doc min max tick init var} {
     num_make
 
     set result [num_interact $leader $title $label $doc $min $max $tick $init]
-    if $result {
+    if {$result} {
         upvar $var returnVar
         set returnVar [.number_dialog.scale get]
     }
@@ -30,7 +30,7 @@ proc get_number {leader title label doc min max tick init var} {
 
 proc num_make {} {
     set f .number_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f Dialog

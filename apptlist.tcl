@@ -170,12 +170,12 @@ method ApptList background {} {
 method ApptList new {y} {
     global ical
     # Check if something already selected on this view
-    if ![catch {set i [ical_find_selection]}] {
+    if {![catch {set i [ical_find_selection]}]} {
         ical_unselect
         return
     }
 
-    if [cal readonly] {
+    if {[cal readonly]} {
         error_notify [winfo toplevel $slot(window)] "Permission denied"
         return
     }
@@ -192,14 +192,14 @@ method ApptList new {y} {
     cal add $id
     ical_with_view $slot(view) {run-hook item-create $id}
 
-    if [info exists slot(window.$id)] {
+    if {[info exists slot(window.$id)]} {
         ical_select $id $slot(date)
     }
 }
 
 method ApptList change {item} {
     if {[$item is appt] && [$item contains $slot(date)]} {
-        if [info exists slot(window.$item)] {
+        if {[info exists slot(window.$item)]} {
             $slot(window.$item) read
         } else {
             # Add item
@@ -214,14 +214,14 @@ method ApptList change {item} {
 }
 
 method ApptList textchange {item} {
-    if [info exists slot(window.$item)] {
+    if {[info exists slot(window.$item)]} {
         $slot(window.$item) read
     }
 }
 
 method ApptList remove {item} {
     set list $slot(items)
-    if [lremove list $item] {
+    if {[lremove list $item]} {
         set slot(items) $list
         $self kill $item
         $self layout
@@ -229,7 +229,7 @@ method ApptList remove {item} {
 }
 
 method ApptList kill {item} {
-    if ![info exists slot(window.$item)] return
+    if {![info exists slot(window.$item)]} return
 
     catch {class_kill $slot(window.$item)}
     catch {unset slot(window.$item)}
@@ -247,7 +247,7 @@ method ApptList rescan {args} {
 
     set list {}
     cal query $slot(date) $slot(date) item d {
-        if [$item is appt] {
+        if {[$item is appt]} {
             lappend list $item
             $self make_window $item
         }
@@ -295,12 +295,12 @@ method ApptList coordinate {time} {
 method ApptList check_selection {args} {
     # Get newly selected item if it belongs to this window
     set newsel {}
-    if ![string compare [ical_focus] [winfo toplevel $slot(window)]] {
+    if {[ical_focus] eq [winfo toplevel $slot(window)]} {
         # This window is active, try to get the selected item
         catch {set newsel [ical_find_selection]}
     }
 
-    if [string compare $newsel $slot(sel)] {
+    if {$newsel ne $slot(sel)} {
         # Selection has changed
         set slot(sel) $newsel
         $self layout
@@ -313,7 +313,7 @@ method ApptList layout {} {
     # Move current appt to end of list so it appears at top
     if {$slot(sel) != ""} {
         set list $slot(items)
-        if [lremove list $slot(sel)] {
+        if {[lremove list $slot(sel)]} {
             lappend list $slot(sel)
         }
         set slot(items) $list

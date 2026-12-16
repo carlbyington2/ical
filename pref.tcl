@@ -46,7 +46,7 @@ proc pref_load_color {} {
     set over    [pref_findcolor DeepSkyBlue $bg white]
     set csbg    [pref_findcolor khaki $fg]
 
-    if [catch {set disabled [pref_findcolor gray60]}] {
+    if {[catch {set disabled [pref_findcolor gray60]}]} {
         set disabled ""
     }
 
@@ -98,7 +98,7 @@ proc pref_init {} {
 
     # Load default options
     pref_load_common
-    if [string match *color* [winfo screenvisual .]] {
+    if {[string match *color* [winfo screenvisual .]]} {
         pref_load_color
     } else {
         pref_load_mono
@@ -108,7 +108,7 @@ proc pref_init {} {
 
     # Use command-line geometry specification (if any)
     global geometry
-    if ![catch {set geometry}] {
+    if {![catch {set geometry}]} {
         # Specified on command line
         option add Ical.Dayview.geometry $geometry
     }
@@ -267,7 +267,7 @@ proc pref_findfont {weight style size ff} {
 # effects - Find first legal color in named list and return it.
 proc pref_findcolor {args} {
     foreach c $args {
-        if [color_exists $c] {return $c}
+        if {[color_exists $c]} {return $c}
     }
     error "could not find any of the following colors: \"[join $args]\""
 }
@@ -276,7 +276,7 @@ proc pref_findcolor {args} {
 
 # Return the specified font if it exists, else return fixed.
 proc pref_cf {f} {
-    if ![font_exists $f] {
+    if {![font_exists $f]} {
         return fixed
     } else {
         return $f

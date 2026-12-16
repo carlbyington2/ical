@@ -71,7 +71,7 @@ proc bgerror {message} {
     global ical errorInfo
 
     # XXX Fairly stupid handling of unknown color errors
-    if [string match "unknown color name*" $message] {
+    if {[string match "unknown color name*" $message]} {
         option add *Foreground black interactive
         option add *Background white interactive
         error_notify "" "$message.\n\nMost likely, you specified a bad color name in your X resources.  Please fix the problem and restart ical."

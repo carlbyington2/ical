@@ -29,9 +29,9 @@ proc io_loop {cmd interval} {
 
 proc io_save {{leader {}}} {
     foreach file [ical_filenames] {
-        if ![cal dirty $file] {continue}
+        if {![cal dirty $file]} {continue}
 
-        if [cal stale $file] {
+        if {[cal stale $file]} {
             set msg "$file has been modified since last read. Write anyway?"
             set query [yes_no_cancel $leader $msg]
 
@@ -41,7 +41,7 @@ proc io_save {{leader {}}} {
             # If user said "yes", fall through and save.
         }
         
-        if [catch {cal save $file} error] {
+        if {[catch {cal save $file} error]} {
             error_notify $leader "$file\n\n$error"
             return 0
         }
@@ -64,19 +64,19 @@ proc io_read {{leader {}}} {
     # Cannot use [ical_filenames] because main calendar may change
     # in the middle of the iteration.
 
-    if [catch {set read_main [io_read_one [cal main] $leader]}] {
+    if {[catch {set read_main [io_read_one [cal main] $leader]}]} {
         # Failure
         return 0
     }
 
     cal forincludes file {
-        if [catch {io_read_one $file $leader} msg] {
+        if {[catch {io_read_one $file $leader} msg]} {
             # Failure
             return 0
         }
     }
 
-    if $read_main {
+    if {$read_main} {
         # Tell views to reconfigure themselves
         trigger fire reconfig
     }
@@ -90,9 +90,9 @@ proc io_read {{leader {}}} {
 #               Raises an error if reading the calendar failed for some reason.
 
 proc io_read_one {file leader} {
-    if ![cal stale $file] {return 0}
+    if {![cal stale $file]} {return 0}
 
-    if [cal dirty $file] {
+    if {[cal dirty $file]} {
         set msg "$file has been modified locally. Discard changes?"
         set query [yes_no_cancel $leader $msg]
 
@@ -102,7 +102,7 @@ proc io_read_one {file leader} {
         # Fall through and read the calendar
     }
 
-    if [catch {cal reread $file} error] {
+    if {[catch {cal reread $file} error]} {
         error_notify $leader "$file\n\n$error"
         error $error
     }

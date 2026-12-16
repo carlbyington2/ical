@@ -43,15 +43,15 @@ set hookid 0
 
 proc create-hook {name} {
     global hook
-    if [info exists hook($name)] {error "hook $name already exists"}
+    if {[info exists hook($name)]} {error "hook $name already exists"}
     set hook($name) {}
 }
 
 proc append-hook {name argspec body} {
-    if ![_hook_check $name] return
+    if {![_hook_check $name]} return
 
     global hook hookid
-    if ![info exists hook($name)] {error "no hook named $name"}
+    if {![info exists hook($name)]} {error "no hook named $name"}
 
     incr hookid
     proc _hook_$hookid $argspec $body
@@ -60,10 +60,10 @@ proc append-hook {name argspec body} {
 }
 
 proc prepend-hook {name argspec body} {
-    if ![_hook_check $name] return
+    if {![_hook_check $name]} return
 
     global hook hookid
-    if ![info exists hook($name)] {error "no hook named $name"}
+    if {![info exists hook($name)]} {error "no hook named $name"}
 
     incr hookid
     proc _hook_$hookid $argspec $body
@@ -73,10 +73,10 @@ proc prepend-hook {name argspec body} {
 
 proc run-hook {name args} {
     global hook hookid
-    if ![info exists hook($name)] {error "no hook named $name"}
+    if {![info exists hook($name)]} {error "no hook named $name"}
 
     foreach h $hook($name) {
-        if [catch {eval $h $args} msg] {
+        if {[catch {eval $h $args} msg]} {
             error_notify "" "Error running hook \"$name\"\n\n$msg"
         }
     }
@@ -89,9 +89,9 @@ proc obsolete-hook {name {explain {}}} {
 
 proc _hook_check {name} {
     global hook_obsolete
-    if [info exists hook_obsolete($name)] {
+    if {[info exists hook_obsolete($name)]} {
         set msg "Hook $name is obsolete."
-        if [string compare $hook_obsolete($name) ""] {
+        if {$hook_obsolete($name) ne ""} {
             set msg "$msg  $hook_obsolete($name)."
         }
         error $msg

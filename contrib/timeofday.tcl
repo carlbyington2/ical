@@ -18,7 +18,7 @@ append-hook dayview-startup {view} {
 # Position the time-of-day indicator in the specified canvas "c".
 # Also set up a call back to this procedure at the next minute boundary.
 proc position_tod {al c} {
-    if ![winfo exists $c] {return}
+    if {![winfo exists $c]} {return}
 
     global ical
     set scale  $ical(dpi_scaling)

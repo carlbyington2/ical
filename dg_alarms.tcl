@@ -24,7 +24,7 @@ proc alarm_set {leader label var init} {
     as_make
 
     set result [as_interact $leader $label $init]
-    if $result {
+    if {$result} {
         global as_ruler
         upvar $var returnVar
 
@@ -35,7 +35,7 @@ proc alarm_set {leader label var init} {
 
 proc as_make {} {
     set f .as_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f "Set Alarm Times"
@@ -88,7 +88,7 @@ proc as_interact {leader label init} {
 
     # Start off without help message
     global as_helping
-    if $as_helping {
+    if {$as_helping} {
         as_help_toggle
     }
 
@@ -103,7 +103,7 @@ proc as_help_toggle {} {
     global as_helping
 
     set f .as_dialog
-    if $as_helping {
+    if {$as_helping} {
         pack forget $f.top
         set as_helping 0
     } else {

@@ -98,14 +98,14 @@ proc get_time_range {leader msg varstart varfinish} {
     global tr_done
     set tr_done -1
 
-    if ![winfo exists .tr] {
+    if {![winfo exists .tr]} {
         build_time_range .tr tr_done
     }
 
     time_range_edit .tr $start $finish
     .tr.msg configure -text $msg
     dialog_run $leader .tr tr_done
-    if $tr_done {
+    if {$tr_done} {
         set start [.tr.start get]
         set finish [.tr.finish get]
     }

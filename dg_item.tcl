@@ -11,7 +11,7 @@ proc item_edit {leader item} {
     wm minsize .iedit [winfo reqwidth .iedit] [winfo reqheight .iedit]
 
     dialog_run $leader .iedit iedit(done)
-    if !$iedit(done) {return}
+    if {!$iedit(done)} {return}
 
     # Check that item has not been deleted concurrently
     catch {
@@ -23,7 +23,7 @@ proc iedit_make {} {
     set f .iedit
     global iedit
 
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Bigdialog
     wm title $f {Item Properties}
@@ -274,7 +274,7 @@ proc iedit_fill {item} {
     .iedit.clist delete 0 end
     foreach file $iedit(calendars) {
         .iedit.clist insert end [ical_title $file]
-        if ![string compare $file $cal] {
+        if {$file eq $cal} {
             .iedit.clist selection clear 0 end
             .iedit.clist selection set end
         }
@@ -292,7 +292,7 @@ proc iedit_fill {item} {
     $f.early.val set [$item earlywarning]
 
     # Appt specific stuff
-    if [$item is appt] {
+    if {[$item is appt]} {
         pack .iedit.fa -before .iedit.bot -side top -fill both -expand 1
         pack .iedit.times -in .iedit.f1\
             -side right -fill both -expand 1 -ipadx 2m -ipady 1m
@@ -302,7 +302,7 @@ proc iedit_fill {item} {
         iedit_change_finish 0
         iedit_change_start  0
 
-        if [catch {set alarms [$item alarms]}] {
+        if {[catch {set alarms [$item alarms]}]} {
             set alarms [cal option DefaultAlarms]
         }
         ruler_settabs .iedit.alarms $alarms
@@ -324,17 +324,17 @@ proc iedit_save {} {
 
     if {$iedit(todo) != [$i todo]} {$i todo $iedit(todo)}
     if {$early != [$i earlywarning]} {$i earlywarning $early}
-    if [string compare $iedit(hilite) [$i hilite]] {$i hilite $iedit(hilite)}
+    if {$iedit(hilite) ne [$i hilite]} {$i hilite $iedit(hilite)}
 
     set sel [.iedit.clist curselection]
     if {[llength $sel] == 1} {
         set old_cal ""
         catch {set old_cal [$i calendar]}
         set cal [lindex $iedit(calendars) [lindex $sel 0]]
-        if [string compare $cal $old_cal] {cal add $i $cal}
+        if {$cal ne $old_cal} {cal add $i $cal}
     }
 
-    if [$i is appt] {
+    if {[$i is appt]} {
         set s $iedit(start)
         set l [expr {$iedit(finish) - $s}]
         if {$l < 30} {set l 30}
@@ -348,10 +348,10 @@ proc iedit_save {} {
         }
 
         set new_alarms [ruler_tabs .iedit.alarms]
-        if [catch {set old_alarms [$i alarms]}] {
+        if {[catch {set old_alarms [$i alarms]}]} {
             set old_alarms [cal option DefaultAlarms]
         }
-        if [string compare $new_alarms $old_alarms] {$i alarms $new_alarms}
+        if {$new_alarms ne $old_alarms} {$i alarms $new_alarms}
     }
 
     set iedit(item) {}

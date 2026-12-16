@@ -99,7 +99,7 @@ class ItemWindow {canvas font item date} {
 method ItemWindow destructor {} {
     # Clear selection if this is the selected item
     global item_map last_sel
-    if ![string compare $last_sel $self] ical_unselect
+    if {$last_sel eq $self} ical_unselect
     unset item_map([winfo toplevel $slot(canvas)],$slot(item),$slot(date))
 
     $slot(canvas) delete $self
@@ -125,7 +125,7 @@ method ItemWindow save {} {
     set new [lindex [$slot(canvas) itemconfig text.$self -text] 4]
     set old [$item text]
 
-    if {[string compare $new $old] == 0} {return}
+    if {$new eq $old} {return}
 
     $item text $new
 }
@@ -133,10 +133,10 @@ method ItemWindow save {} {
 method ItemWindow read {} {
     set slot(icon) {}
     set slot(link) {}
-    if [$slot(item) todo] {set slot(icon) todo_box}
-    if [$slot(item) done] {set slot(icon) done_box}
+    if {[$slot(item) todo]} {set slot(icon) todo_box}
+    if {[$slot(item) done]} {set slot(icon) done_box}
 
-    if ![catch {$slot(item) option Link}] {
+    if {![catch {$slot(item) option Link}]} {
         set slot(link) right_arrow
     }
 
@@ -149,16 +149,16 @@ method ItemWindow editable {} {
     set i $slot(item)
     set r 1
     catch {set r [cal readonly [$i calendar]]}
-    if $r {return 0}
+    if {$r} {return 0}
 
     # Check for repeating items
     set result [repeat_check [winfo toplevel $slot(canvas)] $i $slot(date)]
-    if ![string compare $result cancel] {return 0}
+    if {$result eq "cancel"} {return 0}
     return 1
 }
 
 method ItemWindow insert {str} {
-    if [$self editable] {
+    if {[$self editable]} {
         $slot(canvas) insert text.$self insert $str
         $self save
     }
@@ -187,7 +187,7 @@ method ItemWindow unselect {} {
 
 method ItemWindow click {x y} {
     ical_select $slot(item) $slot(date)
-    if !$slot(sel) return
+    if {!$slot(sel)} return
 
     set x [expr {int([$slot(canvas) canvasx $x])}]
     set y [expr {int([$slot(canvas) canvasy $y])}]
@@ -215,14 +215,14 @@ method ItemWindow bbox {} {
 # effects - Toggle done status of item
 method ItemWindow toggle_done {} {
     ical_select $slot(item) $slot(date)
-    if !$slot(sel) return
+    if {!$slot(sel)} return
     ical_toggle_done
 }
 
 # effects - Follow item link
 method ItemWindow follow_link {} {
     ical_select $slot(item) $slot(date)
-    if !$slot(sel) return
+    if {!$slot(sel)} return
     ical_follow_link
 }
 
@@ -235,7 +235,7 @@ method ItemWindow place_text_and_icon {} {
     set pad [expr {$scale * 3}]
     set icon_width [expr {$scale * 18}]
 
-    if ![string compare $slot(icon) {}] {
+    if {$slot(icon) eq {}} {
         set iw 0
         $slot(canvas) coords icon.$self -100 -100
     } else {
@@ -244,7 +244,7 @@ method ItemWindow place_text_and_icon {} {
     }
     $slot(canvas) itemconfig icon.$self -image $slot(icon)
 
-    if ![string compare $slot(link) {}] {
+    if {$slot(link) eq {}} {
         set lw 0
         $slot(canvas) coords link.$self -100 -100
     } else {
@@ -421,9 +421,9 @@ method ApptItemWindow save {} {
     set new [lindex [$slot(canvas) itemconfig text.$self -text] 4]
     set old [$item text]
 
-    if {[string compare $new $old] == 0} {return}
+    if {$new eq $old} {return}
 
-    if ![cal option AllowOverflow] {
+    if {![cal option AllowOverflow]} {
         # Prevent text from overflowing appointment
         if {[string length $new] > [string length $old]} {
             set bbox [$slot(canvas) bbox text.$self]
@@ -461,7 +461,7 @@ method ApptItemWindow place {} {
     $slot(canvas) coords rect.$self $x1 $y1 $x2 $y2
     $self place_handles $x1 $y1 $x2 $y2
 
-    if $slot(sel) {
+    if {$slot(sel)} {
         # Auto size item to avoid text overflow
         set bbox [$slot(canvas) bbox text.$self]
         set yt [lindex $bbox 3]
@@ -470,7 +470,7 @@ method ApptItemWindow place {} {
         # Truncate text to fit inside boundary
         set i [$slot(canvas) index text.$self @0,$y2]
         set text2 [string range $text 0 [expr {$i-1}]]
-        if [string compare $text $text2] {
+        if {$text ne $text2} {
             set text2 [string range $text 0 [expr {$i-4}]]...
             $slot(canvas) itemconfigure text.$self -text $text2
         }
@@ -489,7 +489,7 @@ method ApptItemWindow place_handles {x1 y1 x2 y2} {
         catch {set hide [cal readonly [$slot(item) calendar]]}
     }
 
-    if $hide {
+    if {$hide} {
         foreach h {tl tm tr bl bm br} {
             $slot(canvas) coords $slot(handle:$h) -100 -100 -101 -101
         }
@@ -513,8 +513,8 @@ method ApptItemWindow place_handles {x1 y1 x2 y2} {
 
 method ApptItemWindow move_start {y} {
     ical_select $slot(item) $slot(date)
-    if [catch {set cal [$slot(item) calendar]}] return
-    if [cal readonly $cal] {return}
+    if {[catch {set cal [$slot(item) calendar]}]} return
+    if {[cal readonly $cal]} {return}
 
     set r [repeat_check [winfo toplevel $slot(canvas)] $slot(item) $slot(date)]
     if {$r != "unnecessary"} return
@@ -524,14 +524,14 @@ method ApptItemWindow move_start {y} {
 }
 
 method ApptItemWindow move_continue {y} {
-    if !$slot(moving) {return}
+    if {!$slot(moving)} {return}
 
     set new_y [expr {$y-$slot(dragy)}]
     eval $slot(move_callback) $slot(item) $new_y
 }
 
 method ApptItemWindow move_finish {y} {
-    if !$slot(moving) {return}
+    if {!$slot(moving)} {return}
     $self move_continue $y
     set slot(moving) 0
     eval $slot(move_callback) $slot(item) done
@@ -539,8 +539,8 @@ method ApptItemWindow move_finish {y} {
 
 method ApptItemWindow size_top {y} {
     ical_select $slot(item) $slot(date)
-    if [catch {set cal [$slot(item) calendar]}] return
-    if [cal readonly $cal] {return}
+    if {[catch {set cal [$slot(item) calendar]}]} return
+    if {[cal readonly $cal]} {return}
 
     set r [repeat_check [winfo toplevel $slot(canvas)] $slot(item) $slot(date)]
     if {$r != "unnecessary"} return
@@ -550,7 +550,7 @@ method ApptItemWindow size_top {y} {
     set slot(dragbot) 0
     set slot(minheight) 1
 
-    if ![cal option AllowOverflow] {
+    if {![cal option AllowOverflow]} {
         set bbox [$slot(canvas) bbox text.$self]
         set slot(minheight) [expr {[lindex $bbox 3] - [lindex $bbox 1]}]
     }
@@ -558,8 +558,8 @@ method ApptItemWindow size_top {y} {
 
 method ApptItemWindow size_bot {y} {
     ical_select $slot(item) $slot(date)
-    if [catch {set cal [$slot(item) calendar]}] return
-    if [cal readonly $cal] {return}
+    if {[catch {set cal [$slot(item) calendar]}]} return
+    if {[cal readonly $cal]} {return}
 
     set r [repeat_check [winfo toplevel $slot(canvas)] $slot(item) $slot(date)]
     if {$r != "unnecessary"} return
@@ -569,7 +569,7 @@ method ApptItemWindow size_bot {y} {
     set slot(dragbot) 1
     set slot(minheight) 1
 
-    if ![cal option AllowOverflow] {
+    if {![cal option AllowOverflow]} {
         set bbox [$slot(canvas) bbox text.$self]
         set slot(minheight) [expr {[lindex $bbox 3] - [lindex $bbox 1]}]
     }
@@ -577,8 +577,8 @@ method ApptItemWindow size_bot {y} {
 
 method ApptItemWindow size_start {y} {
     ical_select $slot(item) $slot(date)
-    if [catch {set cal [$slot(item) calendar]}] return
-    if [cal readonly $cal] {return}
+    if {[catch {set cal [$slot(item) calendar]}]} return
+    if {[cal readonly $cal]} {return}
 
     set r [repeat_check [winfo toplevel $slot(canvas)] $slot(item) $slot(date)]
     if {$r != "unnecessary"} return
@@ -588,14 +588,14 @@ method ApptItemWindow size_start {y} {
     set slot(dragbot) 0
     set slot(minheight) 1
 
-    if ![cal option AllowOverflow] {
+    if {![cal option AllowOverflow]} {
         set bbox [$slot(canvas) bbox text.$self]
         set slot(minheight) [expr {[lindex $bbox 3] - [lindex $bbox 1]}]
     }
 }
 
 method ApptItemWindow size_continue {y} {
-    if !$slot(resizing) {return}
+    if {!$slot(resizing)} {return}
 
     set new_y [$slot(canvas) canvasy $y]
     set top $slot(y)
@@ -615,11 +615,11 @@ method ApptItemWindow size_continue {y} {
         return
     }
 
-    if $slot(dragtop) {
+    if {$slot(dragtop)} {
         set top $new_y
     }
 
-    if $slot(dragbot) {
+    if {$slot(dragbot)} {
         set bot $new_y
     }
 
@@ -629,7 +629,7 @@ method ApptItemWindow size_continue {y} {
 }
 
 method ApptItemWindow size_finish {y} {
-    if !$slot(resizing) {return}
+    if {!$slot(resizing)} {return}
     $self size_continue $y
     set slot(resizing) 0
     eval $slot(resize_callback) $slot(item) done done
@@ -655,8 +655,8 @@ proc ical_focus {} {
 
 proc ical_find_selection {} {
     global last_sel last_focus
-    if [catch {set can [$last_sel canvas]}] {error "no selection"}
-    if [string compare [winfo toplevel $can] [ical_focus]] {
+    if {[catch {set can [$last_sel canvas]}]} {error "no selection"}
+    if {[winfo toplevel $can] ne [ical_focus]} {
         # Current focus is not on window with selected item
         error "no selection"
     }
@@ -667,12 +667,12 @@ proc ical_find_selection {} {
 
 proc ical_select {item date} {
     global item_map last_focus dv_state
-    if ![info exists item_map($last_focus,$item,$date)] return
+    if {![info exists item_map($last_focus,$item,$date)]} return
     set sel $item_map($last_focus,$item,$date)
 
     # Remove any previous selection and then make new selection
     global last_sel
-    if [string compare $sel $last_sel] {
+    if {$sel ne $last_sel} {
         # Remove last selection (if any)
         catch {
             $last_sel unselect
@@ -692,7 +692,7 @@ proc ical_select {item date} {
 
 proc ical_unselect {} {
     global last_sel dv_state
-    if ![string compare $last_sel {}] return
+    if {$last_sel eq {}} return
 
     # Clear trace of current selection
     set sel $last_sel
@@ -766,7 +766,7 @@ proc itemwindow_make_bindings {tag} {
 
 proc itemwindow_calendar {cal} {
     global last_sel iw_cal
-    if {[string compare [[$last_sel item] calendar] $iw_cal]} {
+    if {[[$last_sel item] calendar] ne $iw_cal} {
         cal add [$last_sel item] $iw_cal
     }
 }

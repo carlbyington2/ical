@@ -34,7 +34,7 @@ proc print_calendar {leader date} {
 
 proc pr_make {} {
     set f .pr_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     global pr_done pr_count pr_type pr_save pr_print pr_preview pr_other
     global pr_papersize
@@ -198,10 +198,10 @@ proc pr_interact {leader date} {
     # Run dialog
     set pr_done -1
     dialog_run $leader $f pr_done $f.mid.entry
-    if !$pr_done {return}
+    if {!$pr_done} {return}
 
     # Stash away printing commands
-    if ![cal readonly] {
+    if {![cal readonly]} {
         cal option PrintCommand   $pr_print
         cal option PreviewCommand $pr_preview
         cal option PrintPaperSize $pr_papersize
@@ -223,10 +223,10 @@ proc pr_output {date count papersize} {
     set output [file tempfile tmpName]
     fconfigure $output -encoding utf-8
     puts $output $papersize
-    if ![string compare $count month] {
+    if {$count eq "month"} {
         psmonth $output $date
     } else {
-        if ![string compare $count "other"] {
+        if {$count eq "other"} {
             global pr_other
             set count $pr_other
         }

@@ -22,7 +22,7 @@ proc get_string {leader title message init var} {
     global str_value
     set str_value $init
     set result [str_interact $leader $title $message]
-    if $result {
+    if {$result} {
         upvar $var returnVar
         set returnVar $str_value
     }
@@ -31,7 +31,7 @@ proc get_string {leader title message init var} {
 
 proc str_make {} {
     set f .string_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f Dialog

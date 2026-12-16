@@ -164,7 +164,7 @@ proc de_calc_run {obj} {
 method DateEditor reconfig {} {
     set d $slot(window).days
     set wnames {Sun Mon Tue Wed Thu Fri Sat}
-    if [cal option MondayFirst] {
+    if {[cal option MondayFirst]} {
         set wnames {Mon Tue Wed Thu Fri Sat Sun}
     }
 
@@ -200,7 +200,7 @@ method DateEditor calc_hilite {} {
 
     set c1 col7
     set c2 col1
-    if [cal option MondayFirst] {set c2 col6}
+    if {[cal option MondayFirst]} {set c2 col6}
 
     $name.days addtag holiday withtag $c1
     $name.days addtag holiday withtag $c2
@@ -247,7 +247,7 @@ method DateEditor load_month {} {
 
     set first [date make 1 $month $year]
     set slot(offset) [expr {[date weekday $first]-1}]
-    if [cal option MondayFirst] {
+    if {[cal option MondayFirst]} {
         set slot(offset) [expr {($slot(offset)+6)%7}]
     }
 
@@ -280,7 +280,7 @@ method DateEditor day_select {} {
     }
 
     foreach tag [lindex [$name.days itemconfigure current -tags] 4] {
-        if [string match "=*" $tag] {
+        if {[string match "=*" $tag]} {
             set day [expr {[string range $tag 1 end]-$slot(offset)}]
             if {($day < 1) || ($day > [date monthsize $slot(date)])} {
                 return
@@ -297,10 +297,10 @@ method DateEditor set_date {date} {
     set old $slot(date)
     if {$old != $date} {
         # Make sure date can be rebuilt
-        if [catch {date make\
+        if {[catch {date make\
                        [date monthday $date]\
                        [date month $date]\
-                       [date year $date]} msg] {
+                       [date year $date]} msg]} {
             return
         }
 
@@ -331,12 +331,12 @@ method DateEditor check {} {
     }
     set slot(pending) 0
 
-    if $slot(load) {
+    if {$slot(load)} {
         set slot(load) 0
         $self load_month
     }
 
-    if $slot(callback) {
+    if {$slot(callback)} {
         set slot(callback) 0
         $self set_selection
     }

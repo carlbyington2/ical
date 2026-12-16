@@ -118,12 +118,12 @@ method NoteList background {} {
 
 method NoteList new {} {
     # Check if something already selected on this view
-    if ![catch {set i [ical_find_selection]} msg] {
+    if {![catch {set i [ical_find_selection]} msg]} {
         ical_unselect
         return
     }
 
-    if [cal readonly] {
+    if {[cal readonly]} {
         error_notify [winfo toplevel $slot(window)] "Permission denied"
         return
     }
@@ -136,14 +136,14 @@ method NoteList new {} {
     cal add $id
     ical_with_view $slot(view) {run-hook item-create $id}
 
-    if [info exists slot(window.$id)] {
+    if {[info exists slot(window.$id)]} {
         ical_select $id $slot(date)
     }
 }
 
 method NoteList change {item} {
     if {[$item is note] && [$item contains $slot(date)]} {
-        if [info exists slot(window.$item)] {
+        if {[info exists slot(window.$item)]} {
             $slot(window.$item) read
         } else {
             # Add item
@@ -158,7 +158,7 @@ method NoteList change {item} {
 }
 
 method NoteList textchange {item} {
-    if [info exists slot(window.$item)] {
+    if {[info exists slot(window.$item)]} {
         $slot(window.$item) read
         $self layout
     }
@@ -166,7 +166,7 @@ method NoteList textchange {item} {
 
 method NoteList remove {item} {
     set list $slot(items)
-    if [lremove list $item] {
+    if {[lremove list $item]} {
         set slot(items) $list
         $self kill $item
         $self layout
@@ -174,7 +174,7 @@ method NoteList remove {item} {
 }
 
 method NoteList kill {item} {
-    if ![info exists slot(window.$item)] return
+    if {![info exists slot(window.$item)]} return
 
     catch {class_kill $slot(window.$item)}
     catch {unset slot(window.$item)}
@@ -191,7 +191,7 @@ method NoteList rescan {args} {
 
     set list {}
     cal query $slot(date) $slot(date) item d {
-        if [$item is note] {
+        if {[$item is note]} {
             lappend list $item
             $self make_window $item
         }
@@ -217,13 +217,13 @@ method NoteList layout {} {
 method NoteList sbar_set {first last} {
     if {($first > 0.0) || ($last < 1.0)} {
         # Need scrollbar
-        if !$slot(sbar) {
+        if {!$slot(sbar)} {
             place $slot(window).s -relx 1 -rely 0 -anchor ne -relheight 1
             #pack $slot(window).s -side right -fill y
             set slot(sbar) 1
         }
     } else {
-        if $slot(sbar) {
+        if {$slot(sbar)} {
             place forget $slot(window).s
             #pack forget $slot(window).s
             set slot(sbar) 0

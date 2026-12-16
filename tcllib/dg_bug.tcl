@@ -22,7 +22,7 @@ proc bug_make {} {
     global bug
 
     set f .bug_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f {Internal Error}
@@ -100,7 +100,7 @@ proc bug_interact {mailer email message} {
     set bug(done) no
     dialog_run {} $f bug(done) $etext
 
-    if ![string compare $bug(done) {cancel}] return
+    if {$bug(done) eq {cancel}} return
 
     set text [bug_extract]
     switch -exact -- $bug(done) {
@@ -109,7 +109,7 @@ proc bug_interact {mailer email message} {
         }
         send {
             # Try different ways of sending mail
-            if [catch {bug_mail1 $mailer $email $text}] {
+            if {[catch {bug_mail1 $mailer $email $text}]} {
                 catch {bug_mail2 $mailer $email $text}
             }
         }
@@ -128,7 +128,7 @@ proc bug_extract {} {
 
 proc bug_save {email text} {
     set msg {Select file to which message should be saved}
-    if ![get_file_name {} {File} $msg file] return
+    if {![get_file_name {} {File} $msg file]} return
 
     catch {
         set f [open $file w]

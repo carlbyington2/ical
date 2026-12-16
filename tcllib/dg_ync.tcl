@@ -20,7 +20,7 @@ proc yes_no_cancel {leader message {y Yes} {n No} {c Cancel}} {
 
 proc ync_make {} {
     set f .ync_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f Confirm

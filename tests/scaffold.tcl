@@ -18,28 +18,28 @@ proc failed {msg} {
 }
 
 proc okay {script} {
-    if ![catch {uplevel $script} msg] {return}
+    if {![catch {uplevel $script} msg]} {return}
     failed "error: $msg"
 }
 
 proc expect {script value} {
-    if [catch {uplevel $script} msg] {
+    if {[catch {uplevel $script} msg]} {
         failed $msg
         return
     }
 
-    if [string compare $msg $value] {
+    if {$msg ne $value} {
         failed "expected \"$value\", got \"$msg\""
     }
 }
 
 proc expect_error {script error} {
-    if ![catch {uplevel $script} msg] {
+    if {![catch {uplevel $script} msg]} {
         failed $msg
         return
     }
 
-    if [string compare $msg $error] {
+    if {$msg ne $error} {
         failed "expected error \"$error\", got \"$msg\""
     }
 }

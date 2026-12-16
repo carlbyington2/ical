@@ -3,13 +3,13 @@
 #### Code to create and follow URI links from items ####
 
 proc follow_link {uri} {
-    if [regexp {^file://localhost/(.*)$} $uri junk filename] {
+    if {[regexp {^file://localhost/(.*)$} $uri junk filename]} {
         if {![regexp {html$} $filename]} {
             follow_file_link /$filename
             return
         }
     }
-    if [regexp {^/} $uri] {
+    if {[regexp {^/} $uri]} {
         if {![regexp {html$} $uri]} {
             follow_file_link $uri
             return
@@ -24,7 +24,7 @@ proc follow_link {uri} {
 }
 
 proc follow_file_link {file} {
-    if [catch {set text [file_read $file]} msg] {
+    if {[catch {set text [file_read $file]} msg]} {
         ical_error $msg
         return
     }

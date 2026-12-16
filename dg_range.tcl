@@ -32,17 +32,17 @@ proc get_daterange {leader svar fvar} {
 
     dr_init
 
-    if ![dr_interact $leader] {return 0}
+    if {![dr_interact $leader]} {return 0}
 
-    if [catch {set start [date_parse $dr_state(start)]}] {return 0}
-    if [catch {set finish [date_parse $dr_state(finish)]}] {return 0}
+    if {[catch {set start [date_parse $dr_state(start)]}]} {return 0}
+    if {[catch {set finish [date_parse $dr_state(finish)]}]} {return 0}
     return 1
 }
 
 proc dr_init {} {
     global dr_state
     set f .dr_dialog
-    if [winfo exists $f] {return}
+    if {[winfo exists $f]} {return}
 
     toplevel $f -class Dialog
     wm title $f "Select Range"

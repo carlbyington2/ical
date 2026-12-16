@@ -47,7 +47,7 @@ proc ical_no_tk_script {} {
                 set argv [lrange $argv 1 end]
 
                 # Check on format of show spec
-                if ![regexp {^\+([0-9]+)$} $spec junk days] ical_usage
+                if {![regexp {^\+([0-9]+)$} $spec junk days]} ical_usage
                 set showcount $days
                 set dolist 1
             }
@@ -62,7 +62,7 @@ proc ical_no_tk_script {} {
     # Get calendar
     calendar cal $ical(calendar)
 
-    if $doaddmul {
+    if {$doaddmul} {
         # Adapted from "icaladd" by "ark@research.att.com".
         puts stderr =====
         while {[gets stdin line] >= 0} {
@@ -75,7 +75,7 @@ proc ical_no_tk_script {} {
         cal save
     }
 
-    if $doaddone {
+    if {$doaddone} {
         set text {}
         while {[gets stdin line] >= 0} {
             lappend text $line
@@ -91,16 +91,16 @@ proc ical_no_tk_script {} {
         puts stderr =====
     }
 
-    if $doexport {
+    if {$doexport} {
         export_ics cal
     }
 
-    if $doimport {
+    if {$doimport} {
         import_ics cal
         cal save
     }
 
-    if $doprint {
+    if {$doprint} {
         # Generate PDF to stdout
         set papersize SetUSLetter
         catch {set papersize [cal option PrintPaperSize]}
@@ -109,7 +109,7 @@ proc ical_no_tk_script {} {
         set x [exec ical2pdf $tmpName redir "cat" >@ stdout]
     }
 
-    if $dolist {
+    if {$dolist} {
         # Generate listing
         set lastdate ""
         set sep ""

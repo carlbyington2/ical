@@ -38,10 +38,10 @@ proc ruler {c label min max major minor unit} {
 
     # Get normal/active colors
     set nfg [option get $c apptLineColor Foreground]
-    if ![string compare $nfg ""] {set nfg black}
+    if {$nfg eq ""} {set nfg black}
 
     set afg $nfg
-    if [string match *color* [winfo screenvisual .]] {set afg red}
+    if {[string match *color* [winfo screenvisual .]]} {set afg red}
 
     set v(normalStyle) "-fill $nfg"
     set v(activeStyle) "-fill $afg -stipple {}"
@@ -50,7 +50,7 @@ proc ruler {c label min max major minor unit} {
     # Find font
     set textoptions [list -fill $nfg]
     set o [option get $c itemFont Font]
-    if [string compare $o ""] {
+    if {$o ne ""} {
         lappend textoptions -font $o
     }
 

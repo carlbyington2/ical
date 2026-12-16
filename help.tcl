@@ -7,7 +7,7 @@ proc show_about {leader} {
     global ical about
 
     set t .about
-    if ![winfo exists $t] {
+    if {![winfo exists $t]} {
         toplevel $t
         set font1 [pref largeHeadingFont]
         set font2 [pref smallHeadingFont]

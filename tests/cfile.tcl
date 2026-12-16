@@ -183,7 +183,7 @@ proc cfile9 {} {
     # Check the item
     calendar cal $fname
     cal query -all $today $today item junk {
-        if [string compare [$item text] "a % b"] {
+        if {[$item text] ne "a % b"} {
             failed "item text containing % sign was mangled"
         }
     }

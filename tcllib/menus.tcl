@@ -71,7 +71,7 @@ proc menu-sep {menubar title} {
 #         window id.
 proc _menu_find {menubar title} {
     set menu $menubar.[string tolower $title]
-    if ![winfo exists $menu] {
+    if {![winfo exists $menu]} {
         menubutton $menu -text $title -menu $menu.m
         menu $menu.m
         pack $menu -side left
