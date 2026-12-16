@@ -16,6 +16,9 @@ Version 4.0.4 Carl Byington <carl@five-ten-sg.com>
     * Brace if conditions and use eq/ne instead of string compare
     * Use the standard Tk dialogs for yes/no, error and file selection
     * Report background errors with interp bgerror
+    * Make "-f <script>" work with and without Tk
+    * Add "make check" running the test suite
+    * Do not delete ical.desktop on make clean
 
 Version 4.0.3 Carl Byington <carl@five-ten-sg.com>
 
