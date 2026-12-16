@@ -63,23 +63,25 @@ std::string TranslateWindowsToIana(const char *windowsZoneName) {
     return ianaStr;
 }
 
+// Return the date of the COUNT'th occurrence of the rule.  If the rule
+// ends with fewer than COUNT occurrences, return the last occurrence.
+// If it has no occurrences at all, or no iterator can be created for it,
+// return start, so that the imported item is not repeated forever.
 struct icaltimetype count_to_until(struct icalrecurrencetype *recur, struct icaltimetype start) {
 #if ICAL_CHECK_VERSION(4, 0, 0)
     icalrecur_iterator *ritr = icalrecur_iterator_new(recur, start);
 #else
     icalrecur_iterator *ritr = icalrecur_iterator_new(*recur, start);
 #endif
+    struct icaltimetype final_occurrence = start;
+    if (ritr == NULL) return final_occurrence;
     int count = recur->count;
     int index = 0;
-    struct icaltimetype next;
-    struct icaltimetype final_occurrence;
-    next = icalrecur_iterator_next(ritr);
-    while (!icaltime_is_null_time(next)) {
+    struct icaltimetype next = icalrecur_iterator_next(ritr);
+    while ((index < count) && !icaltime_is_null_time(next)) {
         index++;
-        if (index == count) {
-            final_occurrence = next;
-            break;
-        }
+        final_occurrence = next;
+        if (index == count) break;
         next = icalrecur_iterator_next(ritr);
     }
     icalrecur_iterator_free(ritr);
