@@ -1,5 +1,5 @@
 '\" t
-.\" Manual page created with latex2man on Tue Nov  3 16:07:20 2026
+.\" Manual page created with latex2man on Wed Dec 16 12:39:09 2026
 .\" NOTE: This file is generated, DO NOT EDIT.
 .de Vb
 .ft CW
@@ -10,7 +10,7 @@
 
 .fi
 ..
-.TH "ICAL" "1" "2026\-11\-03" "Ical 4.0.2" "Ical 4.0.2"
+.TH "ICAL" "1" "2026\-12\-16" "Ical 4.0.4" "Ical 4.0.4"
 .SH NAME
 
 Ical \- An X based Calendar Program 
@@ -22,6 +22,8 @@ This is NOT Apple\&'s iCal or the IETF iCalendar standard RFC2445, RFC5545 or su
 .PP
 ical
 [\fB\-calendar\fP\fI filename\fP]
+[\fB\-f\fP\fI script\-filename\fP]
+[\fB\-file\fP\fI script\-filename\fP]
 [\fB\-date\fP\fI date\fP]
 [\fB\-show\fP\fI +days\fP]
 [\fB\-list\fP\fI\fP]
@@ -126,6 +128,19 @@ See the
 description of calendar files for more information. 
 .PP
 .TP
+\fB\-f\fP\fI script\-filename\fP
+The startup script containing tcl code is read from the specified 
+\fIscript\-filename\fP\&.
+This is an alternative to the tcl code 
+customization described in the \fICustomization\fP
+section 
+.PP
+.TP
+\fB\-file\fP\fI script\-filename\fP
+Same as the \fI\-f\fP
+switch. 
+.PP
+.TP
 [\fB\-date\fP\fI date\fP]
 Set the starting date for item listings or window displays 
 to the specified date. If this option is not specified, 
@@ -163,11 +178,11 @@ option.
 .PP
 .TP
 [\fB\-exportics\fP\fI\fP]
-Export the entire calendar in \&.ics format to stdout. 
+Export the entire calendar in \&.ics iCalendar format to stdout. 
 .PP
 .TP
 [\fB\-importics\fP\fI\fP]
-Import iCalendar entries from stdin. 
+Import \&.ics iCalendar format entries from stdin. 
 .PP
 .TP
 [\fB\-addone\fP\fI\fP]
@@ -441,21 +456,21 @@ For example:
 .Vb
 ######################################
 if $have_tk {
-   global ical
-   global have_tk
+    global ical
+    global have_tk
 
     # override the dpi scaling, default is 1.0
-   set ical(dpi_scaling)  1.2
-   pref_update_scaling
+    set ical(dpi_scaling)  1.2
+    pref_update_scaling
 
-   # override the default timezone, default is your current
-   # timezone as seen by /etc/localtime
-   #set ical(timezone) "<Local>"
-   #set ical(timezone) "America/Denver"
+    # override the default timezone, default is your current
+    # timezone as seen by /etc/localtime
+    #set ical(timezone) "<Local>"
+    #set ical(timezone) "America/Denver"
 
-   set d $ical(library)/contrib
-   source \-encoding utf\-8 $d/timeofday.tcl
-   source \-encoding utf\-8 $d/weeknumber.tcl
+    set d $ical(library)/contrib
+    source \-encoding utf\-8 $d/timeofday.tcl
+    source \-encoding utf\-8 $d/weeknumber.tcl
 }
 ######################################
 .Ve
@@ -586,7 +601,6 @@ and holidays. The default is purple.
 
 .SS FILE MENU
 .TP
-.RE
 Save 
 Save any modifications to the appropriate calendar files. 
 Ical will check for modifications every 30 seconds and will 

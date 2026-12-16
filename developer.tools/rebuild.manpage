@@ -5,8 +5,7 @@ if [ ! -f developer.tools/ical.manpage.tex ]; then
 else
     pushd developer.tools
         latex2man ical.manpage.tex                       ../doc/ical.man
-        sed -i -e 's/^ //g'                              ../doc/ical.man
-        sed -i -e '/SS FILE MENU/{n;a .RE' -e '}'        ../doc/ical.man
+        sed -i -e '/^\.TP$/{n;n;s/^ //}'                 ../doc/ical.man
         man2html ../doc/ical.man | tail -n +3           >../doc/ical.html
         sed -i -e 's/.*Return to Main Contents.*/<HR>/g' ../doc/ical.html
     popd

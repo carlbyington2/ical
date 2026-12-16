@@ -1,4 +1,4 @@
-AC_INIT([ical],[4.0.2])
+AC_INIT([ical],[4.0.4])
 AM_INIT_AUTOMAKE([subdir-objects])
 LT_INIT
 

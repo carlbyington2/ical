@@ -22,9 +22,9 @@
 }}
 
 
-\setDate{2026-11-03}       %%%% must be manually set
+\setDate{2026-12-16}       %%%% set by update.version
 \setVersionWord{Version:}  %%% that's the default, no need to set it.
-\setVersion{4.0.2}
+\setVersion{4.0.4}         %%%% set by update.version
 
 \pagestyle{fancy}
 
@@ -39,6 +39,8 @@ This is NOT Apple's iCal or the IETF iCalendar standard RFC2445, RFC5545 or succ
 %%%%%%%%%%%%%%%%%%
 
 \Prog{ical} \oOptArg{-calendar}{ filename}
+            \oOptArg{-f}{ script-filename}
+            \oOptArg{-file}{ script-filename}
             \oOptArg{-date}{ date}
             \oOptArg{-show}{ +days}
             \oOptArg{-list}{}
@@ -119,6 +121,14 @@ this project.
     The calendar is read from the specified \Arg{filename}.  See the
     description of calendar files for more information.
 
+\item[\OptArg{-f}{ script-filename}]
+    The startup script containing tcl code is read from the specified
+    \Arg{script-filename}.  This is an alternative to the tcl code
+    customization described in the \Arg{Customization} section
+
+\item[\OptArg{-file}{ script-filename}]
+    Same as the \Arg{-f} switch.
+
 \item[\oOptArg{-date}{ date}]
     Set the starting date for item listings or window displays
     to the specified date. If this option is not specified,
@@ -142,10 +152,10 @@ this project.
     starting date may be changed with the \Arg{-date} option.
 
 \item[\oOptArg{-exportics}{}]
-    Export the entire calendar in .ics format to stdout.
+    Export the entire calendar in .ics iCalendar format to stdout.
 
 \item[\oOptArg{-importics}{}]
-    Import iCalendar entries from stdin.
+    Import .ics iCalendar format entries from stdin.
 
 \item[\oOptArg{-addone}{}]
     Read all of stdin as a single text block, extracts date
@@ -404,7 +414,7 @@ if $have_tk {
     global ical
     global have_tk
 
-     # override the dpi scaling, default is 1.0
+    # override the dpi scaling, default is 1.0
     set ical(dpi_scaling)  1.2
     pref_update_scaling
 
@@ -827,6 +837,8 @@ if $have_tk {
 
         \item[Tcl Interface to Ical]
            Displays instructions for using Tcl to customize Ical.
+
+        \end{Description}
 
 \section{Author}
 %%%%%%%%%%%%%%%%
