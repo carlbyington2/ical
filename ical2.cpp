@@ -237,7 +237,16 @@ void traverse_components(icalcomponent* comp, int depth) {
                     // our last modified is < the dtstamp on the incoming item
                     // delete our old version
                     calendar->Remove(item);
+                    items.erase(it);
                 }
+            }
+            // also delete the other parts of an old version that was split
+            // into one item per weekday (see split_days below)
+            std::string prefix = std::string(uid) + "#";
+            auto p = items.lower_bound(prefix);
+            while ((p != items.end()) && (p->first.compare(0, prefix.length(), prefix) == 0)) {
+                calendar->Remove(p->second);
+                p = items.erase(p);
             }
         }
         if (uid && dtstamp && summary && dtstart) {
@@ -252,6 +261,8 @@ void traverse_components(icalcomponent* comp, int depth) {
             snprintf(length, sizeof(length), "%d", round(duration,15));
             // build dates from dtstart date and rrule
             std::string dates;
+            std::vector<std::string> split_days;    // per weekday date sets
+            std::string tail;                       // Start/Finish/Deleted
             if (have_rrule &&
                 ((recur->freq == ICAL_DAILY_RECURRENCE) ||
                  (recur->freq == ICAL_WEEKLY_RECURRENCE) ||
@@ -268,6 +279,29 @@ void traverse_components(icalcomponent* comp, int depth) {
                     if ((recur->interval > 1) && (wdays.find(' ') == std::string::npos)) {
                         // a single weekday every n weeks
                         snprintf(freq, sizeof(freq), "Days %s %d\n", firstday, 7 * recur->interval);
+                    }
+                    else if (recur->interval > 1) {
+                        // several weekdays every n weeks cannot be represented
+                        // by a single ical date set, since WeekDays has no
+                        // interval.  Split it into one item per weekday, each
+                        // repeating every 7*n days from its first occurrence.
+                        // The weeks are counted from the week of DTSTART,
+                        // with weeks starting on WKST (default monday).
+                        int wkst = recur->week_start;
+                        if ((wkst < 1) || (wkst > 7)) wkst = ICAL_MONDAY_WEEKDAY;
+                        int dtwd = icaltime_day_of_week(dt);
+                        for (size_t i = 0; i < wdays.length(); i += 2) {
+                            int wd = wdays[i] - '0';
+                            // days from DTSTART to this weekday in the same week
+                            int offset = ((wd - wkst + 7) % 7) - ((dtwd - wkst + 7) % 7);
+                            if (offset < 0) offset += 7 * recur->interval;
+                            struct icaltimetype first = dt;
+                            icaltime_adjust(&first, offset, 0, 0, 0);
+                            char d[100];
+                            snprintf(d, sizeof(d), "Days %d/%d/%d %d\n", first.day, first.month, first.year, 7 * recur->interval);
+                            split_days.push_back(d);
+                        }
+                        snprintf(freq, sizeof(freq), "%s", split_days[0].c_str());
                     }
                     else {
                         snprintf(freq, sizeof(freq), "WeekDays %s Months 1 2 3 4 5 6 7 8 9 10 11 12\n", wdays.c_str());
@@ -372,7 +406,8 @@ void traverse_components(icalcomponent* comp, int depth) {
                         snprintf(finish, sizeof(finish), "Finish %d/%d/%d\n", until.day, until.month, until.year);
                     }
                     std::string exclude = get_exdate(comp);
-                    dates = std::string(freq) + start + finish + exclude;
+                    tail = std::string(start) + finish + exclude;
+                    dates = std::string(freq) + tail;
                 }
                 else {
                     // unknown recurrence type
@@ -394,20 +429,28 @@ void traverse_components(icalcomponent* comp, int depth) {
                 dates = "Single " + std::string(firstday) + "\n";
             }
             dates += "End";
+            if (split_days.empty()) split_days.push_back("");
+          for (size_t part = 0; part < split_days.size(); part++) {
+            // the first part keeps the uid, the others get "<uid>#<n>"
+            std::string part_uid(uid);
+            if (part > 0) {
+                part_uid += "#" + std::to_string(part);
+                dates = split_days[part] + tail + "End";
+            }
             Item* item;
             // a DATE valued DTSTART is an all-day event, which ical
             // represents as a note rather than as an appointment
             if ((duration > 0) && !dt.is_date) {
                 item = new Appointment;
                 Appointment* itema = item->AsAppointment();
-                item->SetUid(uid);
+                item->SetUid(part_uid.c_str());
                 item->SetLastModified(dtstamp);
                 item->SetText(summary);
                 itema->SetTimezone(tzid.c_str(), false);
                 itema->SetStart(-1, atoi(start));
                 itema->SetLength(atoi(length));
                 output("\nAppt [\n");
-                output("Uid", uid);
+                output("Uid", part_uid.c_str());
                 output("LastModified", dtstamp);
                 output("Contents", summary);
                 output("Start", start);
@@ -417,11 +460,11 @@ void traverse_components(icalcomponent* comp, int depth) {
                 set_dates(item, dates);
             } else {
                 item = new Notice;
-                item->SetUid(uid);
+                item->SetUid(part_uid.c_str());
                 item->SetLastModified(dtstamp);
                 item->SetText(summary);
                 output("\nNote [\n");
-                output("Uid", uid);
+                output("Uid", part_uid.c_str());
                 output("LastModified", dtstamp);
                 output("Contents", summary);
                 output("Dates", dates.c_str());
@@ -436,7 +479,9 @@ void traverse_components(icalcomponent* comp, int depth) {
                 }
             }
             calendar->Add(item);
+            items[part_uid] = item;
             output("]\n");
+          }
         }
         free(dtstamp);
         free(dtstart);
