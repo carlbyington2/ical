@@ -56,6 +56,10 @@ Item_Tcl::~Item_Tcl() {
 }
 
 Item_Tcl* Item_Tcl::find(Item* item) {
+    // The map is only initialized when the first Item_Tcl is created.
+    // A calendar with no item handles (e.g. an empty calendar that was
+    // filled by "import_ics") must not search the uninitialized table.
+    if (! itemMapInited) return 0;
     Tcl_HashEntry* entry = Tcl_FindHashEntry(&itemMap, (char*)item);
     return ((entry == 0) ? 0 : ((Item_Tcl*) Tcl_GetHashValue(entry)));
 }
