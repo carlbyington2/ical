@@ -331,13 +331,25 @@ void traverse_components(icalcomponent* comp, int depth) {
                     dates = "Single " + std::string(firstday) + "\n";
                 }
             }
+            else if (dt.is_date && (duration > 24*60)) {
+                // all-day event spanning several days, no recurrence rule:
+                // show it on every day from DTSTART up to (excluding) DTEND
+                struct icaltimetype last = dt;
+                icaltime_adjust(&last, (duration / (24*60)) - 1, 0, 0, 0);
+                char finish[40];
+                snprintf(finish, sizeof(finish), "Finish %d/%d/%d\n", last.day, last.month, last.year);
+                dates = "Days " + std::string(firstday) + " 1\n" +
+                        "Start " + std::string(firstday) + "\n" + finish;
+            }
             else {
                 // no recurrence rule
                 dates = "Single " + std::string(firstday) + "\n";
             }
             dates += "End";
             Item* item;
-            if (duration > 0) {
+            // a DATE valued DTSTART is an all-day event, which ical
+            // represents as a note rather than as an appointment
+            if ((duration > 0) && !dt.is_date) {
                 item = new Appointment;
                 Appointment* itema = item->AsAppointment();
                 item->SetUid(uid);
