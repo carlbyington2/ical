@@ -7,8 +7,8 @@
 
 # effects       Create threads for saving and reading.
 proc io_thread {} {
-    io_loop {io_save} [expr [pref saveSeconds]*1000]
-    io_loop {io_read} [expr [pref pollSeconds]*1000]
+    io_loop {io_save} [expr {[pref saveSeconds]*1000}]
+    io_loop {io_read} [expr {[pref pollSeconds]*1000}]
 }
 
 # effects       Execute "cmd" every "interval" milliseconds.

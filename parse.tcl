@@ -15,8 +15,8 @@ proc item_parse {text {default_date ""}} {
     if [ical_time extract_range $text start finish j1 j2] {
         set type appt
     } elseif {[ical_time extract_time $text start j1 j2]} {
-        set finish [expr $start + 60*60]
-        if {$finish > 24*60*60} {set finish [expr 24*60*60]}
+        set finish [expr {$start + 60*60}]
+        if {$finish > 24*60*60} {set finish [expr {24*60*60}]}
         set type appt
     }
 
@@ -24,8 +24,8 @@ proc item_parse {text {default_date ""}} {
         set id [notice]
     } else {
         set id [appointment]
-        $id starttime $date [expr $start/60]
-        $id length    [expr ($finish - $start)/60]
+        $id starttime $date [expr {$start/60}]
+        $id length    [expr {($finish - $start)/60}]
     }
 
     $id date $date

@@ -121,8 +121,8 @@ proc monthrepeat_interact {leader item anchor} {
     set mday  [date monthday  $anchor]
     set msize [date monthsize $anchor]
     set wday  [date weekday   $anchor]
-    set start [expr $anchor - ($mday - 1)]
-    set last  [expr $anchor + ($msize - $mday)]
+    set start [expr {$anchor - ($mday - 1)}]
+    set last  [expr {$anchor + ($msize - $mday)}]
 
     global weekday_name
     set wday_name $weekday_name($wday)
@@ -130,7 +130,7 @@ proc monthrepeat_interact {leader item anchor} {
     set mr_state(count:month_day) $mday
     $f.month_day configure -text "[num2text $mday] Day"
 
-    set c [expr $msize - $mday + 1]
+    set c [expr {$msize - $mday + 1}]
     set mr_state(count:month_last_day) $c
     if {$c == 1} {
         $f.month_last_day configure -text "Last Day"
@@ -174,11 +174,11 @@ proc monthrepeat_interact {leader item anchor} {
     }
 
     # Count occurrences of week day
-    set c [expr ($mday-1)/7 + 1]
+    set c [expr {($mday-1)/7 + 1}]
     set mr_state(count:month_week_day) $c
     $f.month_week_day configure -text "[num2text $c] $wday_name"
 
-    set c [expr ($msize-$mday)/7 + 1]
+    set c [expr {($msize-$mday)/7 + 1}]
     set mr_state(count:month_last_week_day) $c
     if {$c == 1} {
         $f.month_last_week_day configure -text "Last $wday_name"

@@ -17,13 +17,13 @@ proc psmonth {output date} {
     #right header
     ps_printtime $output
 
-    set col [expr [date weekday $start] - 1]
+    set col [expr {[date weekday $start] - 1}]
     set row 0
 
     # column heading
     if [cal option MondayFirst] {
         puts $output "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
-        set col [expr ($col - 1) % 7]
+        set col [expr {($col - 1) % 7}]
     } else {
         puts $output "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
     }
@@ -53,12 +53,12 @@ proc psdays {output start num} {
     set wdays {{} Sun Mon Tue Wed Thu Fri Sat}
     set mons  {{} Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec}
 
-    set finish [expr $start + $num - 1]
+    set finish [expr {$start + $num - 1}]
     set year1 [date year $start]
     set year2 [date year $finish]
     # Try to keep column width and row height similar
-    set cols [expr round(sqrt($num * 11.0 / 8.5))]
-    set rows [expr ($num + $cols - 1) / $cols]
+    set cols [expr {round(sqrt($num * 11.0 / 8.5))}]
+    set rows [expr {($num + $cols - 1) / $cols}]
 
     # rows and columns
     puts $output "$rows $cols"
@@ -102,7 +102,7 @@ proc ps_printtime {output} {
     # Get time/date
     set now [ical_time now]
     set date [date2text [date today]]
-    set time [time2text [expr [ical_time minute $now] + [ical_time hour $now]*60]]
+    set time [time2text [expr {[ical_time minute $now] + [ical_time hour $now]*60}]]
 
     # Get user
     set user ""

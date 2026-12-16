@@ -189,8 +189,8 @@ method ItemWindow click {x y} {
     ical_select $slot(item) $slot(date)
     if !$slot(sel) return
 
-    set x [expr int([$slot(canvas) canvasx $x])]
-    set y [expr int([$slot(canvas) canvasy $y])]
+    set x [expr {int([$slot(canvas) canvasx $x])}]
+    set y [expr {int([$slot(canvas) canvasy $y])}]
     $slot(canvas) icursor text.$self @$x,$y
     $slot(canvas) select from text.$self @$x,$y
 
@@ -199,8 +199,8 @@ method ItemWindow click {x y} {
 }
 
 method ItemWindow select_to {x y} {
-    set x [expr int([$slot(canvas) canvasx $x])]
-    set y [expr int([$slot(canvas) canvasy $y])]
+    set x [expr {int([$slot(canvas) canvasx $x])}]
+    set y [expr {int([$slot(canvas) canvasy $y])}]
 
     if {(abs($x - $slot(clickx)) > 5) || (abs($y - $slot(clicky)) > 5)} {
         $slot(canvas) select to text.$self @$x,$y
@@ -232,15 +232,15 @@ method ItemWindow follow_link {} {
 method ItemWindow place_text_and_icon {} {
     global ical
     set scale $ical(dpi_scaling)
-    set pad [expr $scale * 3]
-    set icon_width [expr $scale * 18]
+    set pad [expr {$scale * 3}]
+    set icon_width [expr {$scale * 18}]
 
     if ![string compare $slot(icon) {}] {
         set iw 0
         $slot(canvas) coords icon.$self -100 -100
     } else {
         set iw $icon_width
-        $slot(canvas) coords icon.$self [expr $slot(x)+$pad] [expr $slot(y)+$pad]
+        $slot(canvas) coords icon.$self [expr {$slot(x)+$pad}] [expr {$slot(y)+$pad}]
     }
     $slot(canvas) itemconfig icon.$self -image $slot(icon)
 
@@ -249,14 +249,14 @@ method ItemWindow place_text_and_icon {} {
         $slot(canvas) coords link.$self -100 -100
     } else {
         set lw $icon_width
-        set pos [expr $slot(x) + $slot(width)]
-        $slot(canvas) coords link.$self [expr $pos-$pad] [expr $slot(y)+$pad]
+        set pos [expr {$slot(x) + $slot(width)}]
+        $slot(canvas) coords link.$self [expr {$pos-$pad}] [expr {$slot(y)+$pad}]
     }
     $slot(canvas) itemconfig link.$self -image $slot(link)
 
-    set tx [expr $slot(x) + $iw + $pad]
-    $slot(canvas) coords text.$self $tx [expr $slot(y)+1]
-    $slot(canvas) itemconfig text.$self -width [expr $slot(width) - $iw - $lw]
+    set tx [expr {$slot(x) + $iw + $pad}]
+    $slot(canvas) coords text.$self $tx [expr {$slot(y)+1}]
+    $slot(canvas) itemconfig text.$self -width [expr {$slot(width) - $iw - $lw}]
 }
 
 # effects - Place window at appropriate position in canvas
@@ -265,8 +265,8 @@ method ItemWindow place {} {
 
     set x1 $slot(x)
     set y1 $slot(y)
-    set x2 [expr $x1 + $slot(width)]
-    set y2 [expr $y1 + $slot(height)]
+    set x2 [expr {$x1 + $slot(width)}]
+    set y2 [expr {$y1 + $slot(height)}]
 
     # Auto size item.  Check for text overflow
     set bbox [$slot(canvas) bbox text.$self]
@@ -455,8 +455,8 @@ method ApptItemWindow place {} {
 
     set x1 $slot(x)
     set y1 $slot(y)
-    set x2 [expr $x1 + $slot(width)]
-    set y2 [expr $y1 + $slot(height)]
+    set x2 [expr {$x1 + $slot(width)}]
+    set y2 [expr {$y1 + $slot(height)}]
 
     $slot(canvas) coords rect.$self $x1 $y1 $x2 $y2
     $self place_handles $x1 $y1 $x2 $y2
@@ -469,9 +469,9 @@ method ApptItemWindow place {} {
     } else {
         # Truncate text to fit inside boundary
         set i [$slot(canvas) index text.$self @0,$y2]
-        set text2 [string range $text 0 [expr $i-1]]
+        set text2 [string range $text 0 [expr {$i-1}]]
         if [string compare $text $text2] {
-            set text2 [string range $text 0 [expr $i-4]]...
+            set text2 [string range $text 0 [expr {$i-4}]]...
             $slot(canvas) itemconfigure text.$self -text $text2
         }
     }
@@ -494,20 +494,20 @@ method ApptItemWindow place_handles {x1 y1 x2 y2} {
             $slot(canvas) coords $slot(handle:$h) -100 -100 -101 -101
         }
     } else {
-        set size [expr $scale * 4]
-        set avg  [expr ($x1+$x2)/2]
+        set size [expr {$scale * 4}]
+        set avg  [expr {($x1+$x2)/2}]
         $slot(canvas) coords $slot(handle:tl)\
-            [expr $x1-$size] [expr $y1-$size] [expr $x1+$size] [expr $y1+$size]
+            [expr {$x1-$size}] [expr {$y1-$size}] [expr {$x1+$size}] [expr {$y1+$size}]
         $slot(canvas) coords $slot(handle:tm)\
-            [expr $avg-$size] [expr $y1-$size] [expr $avg+$size] [expr $y1+$size]
+            [expr {$avg-$size}] [expr {$y1-$size}] [expr {$avg+$size}] [expr {$y1+$size}]
         $slot(canvas) coords $slot(handle:tr)\
-            [expr $x2-$size] [expr $y1-$size] [expr $x2+$size] [expr $y1+$size]
+            [expr {$x2-$size}] [expr {$y1-$size}] [expr {$x2+$size}] [expr {$y1+$size}]
         $slot(canvas) coords $slot(handle:bl)\
-            [expr $x1-$size] [expr $y2-$size] [expr $x1+$size] [expr $y2+$size]
+            [expr {$x1-$size}] [expr {$y2-$size}] [expr {$x1+$size}] [expr {$y2+$size}]
         $slot(canvas) coords $slot(handle:bm)\
-            [expr $avg-$size] [expr $y2-$size] [expr $avg+$size] [expr $y2+$size]
+            [expr {$avg-$size}] [expr {$y2-$size}] [expr {$avg+$size}] [expr {$y2+$size}]
         $slot(canvas) coords $slot(handle:br)\
-            [expr $x2-$size] [expr $y2-$size] [expr $x2+$size] [expr $y2+$size]
+            [expr {$x2-$size}] [expr {$y2-$size}] [expr {$x2+$size}] [expr {$y2+$size}]
     }
 }
 
@@ -520,13 +520,13 @@ method ApptItemWindow move_start {y} {
     if {$r != "unnecessary"} return
 
     set slot(moving) 1
-    set slot(dragy) [expr $y-$slot(y)]
+    set slot(dragy) [expr {$y-$slot(y)}]
 }
 
 method ApptItemWindow move_continue {y} {
     if !$slot(moving) {return}
 
-    set new_y [expr $y-$slot(dragy)]
+    set new_y [expr {$y-$slot(dragy)}]
     eval $slot(move_callback) $slot(item) $new_y
 }
 
@@ -552,7 +552,7 @@ method ApptItemWindow size_top {y} {
 
     if ![cal option AllowOverflow] {
         set bbox [$slot(canvas) bbox text.$self]
-        set slot(minheight) [expr [lindex $bbox 3] - [lindex $bbox 1]]
+        set slot(minheight) [expr {[lindex $bbox 3] - [lindex $bbox 1]}]
     }
 }
 
@@ -571,7 +571,7 @@ method ApptItemWindow size_bot {y} {
 
     if ![cal option AllowOverflow] {
         set bbox [$slot(canvas) bbox text.$self]
-        set slot(minheight) [expr [lindex $bbox 3] - [lindex $bbox 1]]
+        set slot(minheight) [expr {[lindex $bbox 3] - [lindex $bbox 1]}]
     }
 }
 
@@ -590,7 +590,7 @@ method ApptItemWindow size_start {y} {
 
     if ![cal option AllowOverflow] {
         set bbox [$slot(canvas) bbox text.$self]
-        set slot(minheight) [expr [lindex $bbox 3] - [lindex $bbox 1]]
+        set slot(minheight) [expr {[lindex $bbox 3] - [lindex $bbox 1]}]
     }
 }
 
@@ -599,7 +599,7 @@ method ApptItemWindow size_continue {y} {
 
     set new_y [$slot(canvas) canvasy $y]
     set top $slot(y)
-    set bot [expr $slot(y)+$slot(height)]
+    set bot [expr {$slot(y)+$slot(height)}]
 
     if {($new_y < $top) && !$slot(dragbot)} {
         set slot(dragtop) 1

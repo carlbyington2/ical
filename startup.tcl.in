@@ -56,7 +56,7 @@ proc ical_init {} {
 
 proc scrollbar_width {} {
     global ical
-    return  [expr 15 * $ical(dpi_scaling)]
+    return  [expr {15 * $ical(dpi_scaling)}]
 }
 
 proc ical_default_timezone {} {

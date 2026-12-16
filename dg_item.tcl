@@ -201,7 +201,7 @@ proc iedit_make_tzselect {w label} {
         $w.m.list add cascade -label $super -menu $ww
         set i 1
         foreach sub [lsort $all_timezones($super)] {
-            $ww add command -label $sub -columnbreak [expr $i%30==0] -command "update_tz $w.m {$super/$sub}"
+            $ww add command -label $sub -columnbreak [expr {$i%30==0}] -command "update_tz $w.m {$super/$sub}"
             incr i
         }
     }
@@ -212,9 +212,9 @@ proc iedit_make_tzselect {w label} {
 # Command for changing start time
 proc iedit_change_start {n} {
     global iedit
-    set new [expr $iedit(start) + $n]
+    set new [expr {$iedit(start) + $n}]
     set min 0
-    set max [expr $iedit(finish) - 30]
+    set max [expr {$iedit(finish) - 30}]
 
     if {$new < $min} {set new $min}
     if {$new > $max} {set new $max}
@@ -226,9 +226,9 @@ proc iedit_change_start {n} {
 # Command for changing finish time
 proc iedit_change_finish {n} {
     global iedit
-    set new [expr $iedit(finish) + $n]
-    set min [expr $iedit(start) + 30]
-    set max [expr 24*60]
+    set new [expr {$iedit(finish) + $n}]
+    set min [expr {$iedit(start) + 30}]
+    set max [expr {24*60}]
 
     if {$new < $min} {set new $min}
     if {$new > $max} {set new $max}
@@ -298,7 +298,7 @@ proc iedit_fill {item} {
             -side right -fill both -expand 1 -ipadx 2m -ipady 1m
 
         set iedit(start)    [$item starttime native]
-        set iedit(finish)   [expr $iedit(start) + [$item length]]
+        set iedit(finish)   [expr {$iedit(start) + [$item length]}]
         iedit_change_finish 0
         iedit_change_start  0
 
@@ -336,7 +336,7 @@ proc iedit_save {} {
 
     if [$i is appt] {
         set s $iedit(start)
-        set l [expr $iedit(finish) - $s]
+        set l [expr {$iedit(finish) - $s}]
         if {$l < 30} {set l 30}
 
         if {$s != [$i starttime native]} {$i starttime native $s}

@@ -29,12 +29,12 @@ proc ruler {c label min max major minor unit} {
     set v(unit)   [winfo pixels . $unit]
 
     set v(left)   [winfo pixels $c 1c]
-    set v(right)  [expr $v(left) + (($max - $min) * $v(unit))/$minor]
+    set v(right)  [expr {$v(left) + (($max - $min) * $v(unit))/$minor}]
     set v(top)    [winfo pixels $c 2c]
     set v(bottom) [winfo pixels $c 2.5c]
     set v(size)   [winfo pixels $c 2m]
 
-    $c configure -width [expr $v(right) + [winfo pixels $c 2c]] -height 3.5c
+    $c configure -width [expr {$v(right) + [winfo pixels $c 2c]}] -height 3.5c
 
     # Get normal/active colors
     set nfg [option get $c apptLineColor Foreground]
@@ -78,9 +78,9 @@ proc ruler {c label min max major minor unit} {
         incr x $v(unit)
     }
 
-    set wl [expr $v(right) + [winfo pixels $c .2c]]
-    set wc [expr $v(right) + [winfo pixels $c .6c]]
-    set wr [expr $v(right) + [winfo pixels $c 1c]]
+    set wl [expr {$v(right) + [winfo pixels $c .2c]}]
+    set wc [expr {$v(right) + [winfo pixels $c .6c]}]
+    set wr [expr {$v(right) + [winfo pixels $c 1c]}]
 
     $c addtag well withtag [$c create rect $wl 2c $wr 1.5c\
                             -outline $nfg -fill [lindex [$c config -bg] 4]]
@@ -105,7 +105,7 @@ proc ruler_settabs {c pos} {
 
     $c delete tab
 
-    set y [expr $v(top)+2]
+    set y [expr {$v(top)+2}]
     foreach p $pos {
         set x [ruler_canvas_coord $c $p]
         $c addtag tab withtag [ruler_tab $c $x $y]
@@ -129,20 +129,20 @@ proc ruler_tabs {c} {
 # effects  Return user-coordinate value for specified canvas position
 proc ruler_user_coord {c x} {
     upvar #0 ruler_$c v
-    return [expr round((($x-$v(left))*$v(minor))/$v(unit)+$v(min))]
+    return [expr {round((($x-$v(left))*$v(minor))/$v(unit)+$v(min))}]
 }
 
 # effects  Return canvas-coordinate value for specified user position
 proc ruler_canvas_coord {c x} {
     upvar #0 ruler_$c v
-    return [expr ((($x*1.0 - $v(min)) * $v(unit)) / $v(minor)) + $v(left)]
+    return [expr {((($x*1.0 - $v(min)) * $v(unit)) / $v(minor)) + $v(left)}]
 }
 
 # effects  Create a tab at "x,y"
 proc ruler_tab {c x y} {
     upvar #0 ruler_$c v
-    return [eval $c create polygon $x $y [expr $x+$v(size)] [expr $y+$v(size)]\
-            [expr $x-$v(size)] [expr $y+$v(size)] $v(normalStyle)]
+    return [eval $c create polygon $x $y [expr {$x+$v(size)}] [expr {$y+$v(size)}]\
+            [expr {$x-$v(size)}] [expr {$y+$v(size)}] $v(normalStyle)]
 }
 
 proc ruler_newtab {c x y} {
@@ -163,10 +163,10 @@ proc ruler_move {c x y} {
 
     # Is tab in active region?
     if {($cy >= $v(top)) && ($cy <= $v(bottom))} {
-        set cy [expr $v(top)+2]
+        set cy [expr {$v(top)+2}]
         eval "$c itemconf active $v(activeStyle)"
     } else {
-        set cy [expr $cy-$v(size)-2]
+        set cy [expr {$cy-$v(size)-2}]
         eval "$c itemconf active $v(deleteStyle)"
     }
 
@@ -178,7 +178,7 @@ proc ruler_move {c x y} {
     if {[llength $coords] < 6} return
     set v_x [lindex $coords 0]
     set v_y [lindex $coords 1]
-    $c move active [expr $cx-$v_x] [expr $cy-$v_y]
+    $c move active [expr {$cx-$v_x}] [expr {$cy-$v_y}]
 }
 
 proc ruler_select {c x y} {
@@ -199,7 +199,7 @@ proc ruler_release c {
     if {[llength $coords] < 6} return
     set v_y [lindex $coords 1]
 
-    if {($v_y < [expr $v(top)+1]) || ($v_y > [expr $v(top)+3])} {
+    if {($v_y < [expr {$v(top)+1}]) || ($v_y > [expr {$v(top)+3}])} {
         $c delete active
     } else {
         eval "$c itemconf active $v(normalStyle)"

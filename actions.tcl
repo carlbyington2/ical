@@ -568,7 +568,7 @@ action ical_hilite witem {Set highlight mode for item} {mode} {
 
 action ical_toggle_todo witem {Make item a todo item} {} {
     if ![ical_with_mod_single_item i] return
-    $i todo [expr ![$i todo]]
+    $i todo [expr {![$i todo]}]
 }
 
 action ical_toggle_done witem {Mark todo item as done} {} {
@@ -593,7 +593,7 @@ action ical_toggle_done witem {Mark todo item as done} {} {
     if [$i repeats] {
         # XXX Make clone that does not occur on or before the current date
         set c [$i clone]
-        $c start [expr $date+1]
+        $c start [expr {$date+1}]
         cal add $c $cal
     }
 
@@ -618,44 +618,44 @@ action ical_viewitems always {View all items from a calendar} {calendar} {
 action ical_list always {List items from selected range of dates} {n} {
     set start [ical_date]
     if {$n == "week"} {
-        set start [expr $start+1-[date weekday $start]]
+        set start [expr {$start+1-[date weekday $start]}]
         if [cal option MondayFirst] {
             incr start
             if {$start > [ical_date]} {
-                set start [expr $start - 7]
+                set start [expr {$start - 7}]
             }
         }
         set n 7
     }
     if {$n == "month"} {
-        set start [expr $start+1-[date monthday $start]]
+        set start [expr {$start+1-[date monthday $start]}]
         set n [date monthsize $start]
     }
     if {$n == "year"} {
         set start [date make 1 1 [date year $start]]
-        set n [expr [date make 1 1 [expr [date year $start]+1]] - $start]
+        set n [expr {[date make 1 1 [expr {[date year $start]+1}]] - $start}]
     }
 
     set l [ItemListing]
-    $l dayrange $start [expr $start+$n-1]
+    $l dayrange $start [expr {$start+$n-1}]
 }
 
 action ical_toggle_overflow writable {Allow text to overflow appointment boundaries?} {} {
     if [cal readonly] {return}
-    cal option AllowOverflow [expr ![cal option AllowOverflow]]
+    cal option AllowOverflow [expr {![cal option AllowOverflow]}]
 }
 
 action ical_toggle_ampm writable {Display time with am/pm indicators?} {} {
     if [cal readonly] {return}
 
-    cal option AmPm [expr ![cal option AmPm]]
+    cal option AmPm [expr {![cal option AmPm]}]
     trigger fire reconfig
 }
 
 action ical_toggle_monday writable {Display Monday at the start of a week?} {} {
     if [cal readonly] {return}
 
-    cal option MondayFirst [expr ![cal option MondayFirst]]
+    cal option MondayFirst [expr {![cal option MondayFirst]}]
     trigger fire reconfig
 }
 
@@ -671,14 +671,14 @@ action ical_rename writable {Change the calendar title} {calendar} {
 action ical_toggle_visible writable {Is the included calendar visible?} {calendar} {
     if [cal readonly $calendar] {return}
 
-    cal option -calendar $calendar Visible [expr ![cal option -calendar $calendar Visible]]
+    cal option -calendar $calendar Visible [expr {![cal option -calendar $calendar Visible]}]
     trigger fire flush
 }
 
 action ical_toggle_ignorealarms writable {Ignore all alarms from the included calendar?} {calendar} {
     if [cal readonly $calendar] {return}
 
-    cal option -calendar $calendar IgnoreAlarms [expr ![cal option -calendar $calendar IgnoreAlarms]]
+    cal option -calendar $calendar IgnoreAlarms [expr {![cal option -calendar $calendar IgnoreAlarms]}]
     trigger fire flush
 }
 
@@ -885,25 +885,25 @@ action ical_today always {Move to today} {} {
 }
 
 action ical_last_day always {Move to previous day} {} {
-    set date [expr [ical_date]-1]
+    set date [expr {[ical_date]-1}]
     if {$date < [date first]} {return}
     ical_set_date $date
 }
 
 action ical_next_day always {Move to next day} {} {
-    set date [expr [ical_date]+1]
+    set date [expr {[ical_date]+1}]
     if {$date > [date last]} {return}
     ical_set_date $date
 }
 
 action ical_last_week always {Move to last week} {} {
-    set date [expr [ical_date]-7]
+    set date [expr {[ical_date]-7}]
     if {$date < [date first]} {return}
     ical_set_date $date
 }
 
 action ical_next_week always {Move to next week} {} {
-    set date [expr [ical_date]+7]
+    set date [expr {[ical_date]+7}]
     if {$date > [date last]} {return}
     ical_set_date $date
 }
@@ -947,7 +947,7 @@ action ical_search_forward always {Search forward} {} {
         }
 
         # Drop all items upto and including "cur"
-        foreach i [lrange $list [expr [lsearch -exact $list $cur]+1] end] {
+        foreach i [lrange $list [expr {[lsearch -exact $list $cur]+1}] end] {
             if [regexp -nocase -- $pat [$i text]] {
                 ical_select $i $current
                 return
@@ -996,7 +996,7 @@ action ical_search_backward always {Search backward} {} {
 
         # Drop all items from "cur" onwards
         set last {}
-        foreach i [lrange $list 0 [expr [lsearch -exact $list $cur]-1]] {
+        foreach i [lrange $list 0 [expr {[lsearch -exact $list $cur]-1}]] {
             if [regexp -nocase -- $pat [$i text]] {
                 set last $i
             }

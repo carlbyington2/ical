@@ -29,12 +29,12 @@ class Alarmer {} {
 # Runs "Alarmer::recompute" once every six hours
 method Alarmer recompute_thread {} {
     $self recompute
-    after [expr 6*60*60*1000] [list $self recompute_thread]
+    after [expr {6*60*60*1000}] [list $self recompute_thread]
 }
 
 # Set-up "Alarmer::fire" to run on next minute boundary
 method Alarmer fire_thread {} {
-    set msec [expr "(60-[ical_time second [ical_time now]])*1000"]
+    set msec [expr {(60-[ical_time second [ical_time now]])*1000}]
     if {$msec <= 0} {set msec 1}
     after $msec [list $self fire]
 }
@@ -58,7 +58,7 @@ method Alarmer clear_shutup_thread {} {
     set slot(shutlist) ""
 
     # Reschedule
-    after [expr 60 * 60 * 1000] [list $self clear_shutup_thread]
+    after [expr {60 * 60 * 1000}] [list $self clear_shutup_thread]
 }
 
 # effects - Recompute alarm list
@@ -73,13 +73,13 @@ method Alarmer recompute {} {
 
     cal query $today $today i d {
         if [$i is appt] {
-            $self appt $i [expr $midnight+[$i starttime $today]*60] $now
+            $self appt $i [expr {$midnight+[$i starttime $today]*60}] $now
         }
     }
 
-    cal query [expr $today+1] [expr $today+1] i d {
+    cal query [expr {$today+1}] [expr {$today+1}] i d {
         if [$i is appt] {
-            $self appt $i [expr $midnight+(24*60*60)+[$i starttime [expr $today+1]]*60] $now
+            $self appt $i [expr {$midnight+(24*60*60)+[$i starttime [expr {$today+1}]]*60}] $now
         }
     }
 }
@@ -94,11 +94,11 @@ method Alarmer add {item} {
 
     set today [date today]
     if [$item contains $today] {
-        $self appt $item [expr $midnight+[$item starttime $today]*60] $now
+        $self appt $item [expr {$midnight+[$item starttime $today]*60}] $now
     }
 
-    if [$item contains [expr $today+1]] {
-        $self appt $item [expr $midnight+(24*60*60)+[$item starttime [expr $today+1]]*60] $now
+    if [$item contains [expr {$today+1}]] {
+        $self appt $item [expr {$midnight+(24*60*60)+[$item starttime [expr {$today+1}]]*60}] $now
     }
 }
 
@@ -112,11 +112,11 @@ method Alarmer change {item} {
 method Alarmer midnight {} {
     set now [ical_time now]
     set split [ical_time split $now]
-    set offset [expr "([lindex $split 0]*60*60 +\
+    set offset [expr {([lindex $split 0]*60*60 +\
                        [lindex $split 1]*60 +\
-                       [lindex $split 2])"]
+                       [lindex $split 2])}]
 
-    return [expr $now-$offset]
+    return [expr {$now-$offset}]
 }
 
 # effects - Add appt to pending list
@@ -131,7 +131,7 @@ method Alarmer appt {appt time now} {
     }
 
     foreach a $alarms {
-        set t [expr $time-($a*60)]
+        set t [expr {$time-($a*60)}]
         if {$t < $now} {
             continue
         }
@@ -166,7 +166,7 @@ method Alarmer fire {} {
     set pending ""
 
     # Fire alarms a little early (helps bypass round-off errors)
-    set now [expr [ical_time now]+5]
+    set now [expr {[ical_time now]+5}]
 
     foreach {item fire start} $slot(pending) {
         if {$fire > $now} {
@@ -224,7 +224,7 @@ class AlarmNotice {item starttime} {
     if {$lines < 4} {set lines 4}
 
     set st [time2text [$item starttime [date today]]]
-    set fi [time2text [expr [$item starttime [date today]]+[$item length]]]
+    set fi [time2text [expr {[$item starttime [date today]]+[$item length]}]]
 
 
     frame .$self.top -class Pane
@@ -310,7 +310,7 @@ method AlarmNotice countdown {} {
         # No more need for countdown triggers
         catch {trigger remove update_alarms [list $self countdown]}
     } else {
-        set min [format "%.f" [expr ($slot(starttime)-$now)/60]]
+        set min [format "%.f" [expr {($slot(starttime)-$now)/60}]]
         catch {.$self.foot configure -text "in $min minutes"}
     }
 }

@@ -104,18 +104,18 @@ method ApptList background {} {
 
     set slot(width) [winfo pixels $c "[ical_itemwidth_scaled]c"]
 
-    set width [expr $slot(label_width) + $slot(width)]
-    set height [expr 48 * $slot(font_height)]
+    set width [expr {$slot(label_width) + $slot(width)}]
+    set height [expr {48 * $slot(font_height)}]
 
     set slot(start)  [cal option DayviewTimeStart]
     set slot(finish) [cal option DayviewTimeFinish]
-    set lines [expr ($slot(finish) - $slot(start)) * 2]
+    set lines [expr {($slot(finish) - $slot(start)) * 2}]
 
     # Set canvas geometry
 
     $c configure\
         -width $width\
-        -height [expr $lines * $slot(font_height)]\
+        -height [expr {$lines * $slot(font_height)}]\
         -confine 1\
         -scrollregion [list 0 0 $width $height]
 
@@ -123,7 +123,7 @@ method ApptList background {} {
     $c configure -xscrollincrement $slot(font_height)
     $c configure -yscrollincrement $slot(font_height)
     $c xview moveto 0
-    $c yview moveto [expr $slot(start)/24]
+    $c yview moveto [expr {$slot(start)/24}]
 
     # Create background
     $c create rectangle 0 0 $width $height\
@@ -139,7 +139,7 @@ method ApptList background {} {
 
     set time 0
     for {set i 0} {$i < 48} {incr i} {
-        set ypos [expr $i * $slot(font_height) - 1]
+        set ypos [expr {$i * $slot(font_height) - 1}]
 
         if {($i % 2) != 0} {
             set stipple gray50
@@ -149,8 +149,8 @@ method ApptList background {} {
             set xpos 0
 
             $c create text\
-                [expr $slot(label_width) - [pref itemPad]]\
-                [expr $ypos + $slot(font_height) - [pref itemPad]]\
+                [expr {$slot(label_width) - [pref itemPad]}]\
+                [expr {$ypos + $slot(font_height) - [pref itemPad]}]\
                 -text [time2text $time]\
                 -fill [pref apptLineColor]\
                 -font $slot(font)\
@@ -158,7 +158,7 @@ method ApptList background {} {
                 -tags rest
         }
 
-        $c create line $xpos $ypos [expr 3*$width] $ypos -stipple $stipple\
+        $c create line $xpos $ypos [expr {3*$width}] $ypos -stipple $stipple\
             -fill [pref apptLineColor]\
             -tags rest
         incr time 30
@@ -182,7 +182,7 @@ method ApptList new {y} {
 
     set y [$slot(window).c canvasy $y]
     set id [appointment]
-    $id starttime $slot(date) [expr "([$self time $y]/30)*30"]
+    $id starttime $slot(date) [expr {([$self time $y]/30)*30}]
     $id length 30
     $id date $slot(date)
     $id earlywarning [cal option DefaultEarlyWarning]
@@ -257,39 +257,39 @@ method ApptList rescan {args} {
 }
 
 method ApptList scroll_default {} {
-    set min [expr 24*60]
+    set min [expr {24*60}]
     set max 0
     foreach a $slot(items) {
         set st [$a starttime $slot(date)]
-        set fi [expr [$a starttime $slot(date)]+[$a length]-1]
+        set fi [expr {[$a starttime $slot(date)]+[$a length]-1}]
         if {$st < $min} {set min $st}
         if {$fi > $max} {set max $fi}
     }
 
-    set minLine [expr $min/30]
-    set maxLine [expr $max/30]
+    set minLine [expr {$min/30}]
+    set maxLine [expr {$max/30}]
 
     set h [lindex [$slot(window).c configure -height] 4]
-    set windowSize [expr $h / $slot(font_height)]
+    set windowSize [expr {$h / $slot(font_height)}]
 
     # Try to make all appointments visible
-    set start [expr $slot(start) * 2]
+    set start [expr {$slot(start) * 2}]
     if {($start + $windowSize - 1) < $maxLine} {
-        set start [expr $maxLine-($slot(finish) - $slot(start))*2+1]
+        set start [expr {$maxLine-($slot(finish) - $slot(start))*2+1}]
     }
     if {$start > $minLine} {
         set start $minLine
     }
 
-    $slot(window).c yview moveto [expr double($start)/48]
+    $slot(window).c yview moveto [expr {double($start)/48}]
 }
 
 method ApptList time {y} {
-    return [expr int((($y + 1) * 30) / $slot(font_height))]
+    return [expr {int((($y + 1) * 30) / $slot(font_height))}]
 }
 
 method ApptList coordinate {time} {
-    return [expr "($time * $slot(font_height)) / 30 - 1"]
+    return [expr {($time * $slot(font_height)) / 30 - 1}]
 }
 
 method ApptList check_selection {args} {
@@ -328,10 +328,10 @@ method ApptList layout {} {
     }
 
     foreach a $slot(items) {
-        set start [expr [$a starttime $slot(date)]/15]
-        set finish [expr ([$a starttime $slot(date)]+[$a length]-1)/15]
+        set start [expr {[$a starttime $slot(date)]/15}]
+        set finish [expr {([$a starttime $slot(date)]+[$a length]-1)/15}]
         if {$finish >= 24*4} {
-            set finish [expr 24*4-1]
+            set finish [expr {24*4-1}]
         }
 
         set adjust 0
@@ -341,7 +341,7 @@ method ApptList layout {} {
             }
         }
         for {set i $start} {$i <= $finish} {incr i} {
-            set offset($i) [expr $adjust+1]
+            set offset($i) [expr {$adjust+1}]
         }
 
         # Place the child
@@ -387,13 +387,13 @@ method ApptList place {a} {
 
 # effects - Set item window geometry from "start/length"
 method ApptList set_geometry {a start length} {
-    set adj [expr "$slot(adjust.$a) * $slot(font_height)"]
+    set adj [expr {$slot(adjust.$a) * $slot(font_height)}]
     set finish [expr {$start + $length}]
 
-    set x [expr "$slot(label_width) + $adj"]
-    set y [expr "[$self coordinate $start]+1"]
-    set width [expr "$slot(width)-$adj"]
-    set height [expr "[$self coordinate $finish] - $y"]
+    set x [expr {$slot(label_width) + $adj}]
+    set y [expr {[$self coordinate $start]+1}]
+    set width [expr {$slot(width)-$adj}]
+    set height [expr {[$self coordinate $finish] - $y}]
 
     $slot(window.$a) raise
     $slot(window.$a) geometry $x $y $width $height
@@ -402,7 +402,7 @@ method ApptList set_geometry {a start length} {
 # Callbacks
 
 method ApptList canvas_resize {w h} {
-    $slot(window).c coord bg 0 0 $w [expr 48 * $slot(font_height)]
+    $slot(window).c coord bg 0 0 $w [expr {48 * $slot(font_height)}]
 }
 
 method ApptList move {item y} {
@@ -412,9 +412,9 @@ method ApptList move {item y} {
         return
     }
 
-    set st [expr "([$self time $y]/15)*15"]
+    set st [expr {([$self time $y]/15)*15}]
     if {$st < 0} {set st 0}
-    if {($st + [$item length]) > 24*60} {set st [expr 24*60-[$item length]]}
+    if {($st + [$item length]) > 24*60} {set st [expr {24*60-[$item length]}]}
 
     set slot(itemstart) $st
     $self set_geometry $item $st [$item length]
@@ -434,13 +434,13 @@ method ApptList resize {item top bot} {
         return
     }
 
-    set st [expr "([$self time $top]/15)*15"]
+    set st [expr {([$self time $top]/15)*15}]
     if {$st < 0} {set st 0}
 
-    set fi [expr "(([$self time $bot]+14)/15)*15"]
-    if {$fi > 24*60} {set fi [expr 24*60]}
+    set fi [expr {(([$self time $bot]+14)/15)*15}]
+    if {$fi > 24*60} {set fi [expr {24*60}]}
 
-    set len [expr $fi - $st]
+    set len [expr {$fi - $st}]
     if {$len >= 30} {
         set slot(itemstart) $st
         set slot(itemlength) $len

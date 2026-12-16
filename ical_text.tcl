@@ -113,7 +113,7 @@ proc ical_no_tk_script {} {
         # Generate listing
         set lastdate ""
         set sep ""
-        cal listing $ical(startdate) [expr $ical(startdate)+$showcount-1] i d {
+        cal listing $ical(startdate) [expr {$ical(startdate)+$showcount-1}] i d {
             if {$d != $lastdate} {
                 puts stdout "$sep[date2text $d]"
                 set lastdate $d

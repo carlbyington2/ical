@@ -25,10 +25,10 @@ proc tkCanvasBindings {tag} {
     bind $tag <Meta-KeyPress>           {continue}
     
     bind $tag <Left> {
-        tkCanvasMoveTo %W [expr [tkCanvasIndex %W] -1]
+        tkCanvasMoveTo %W [expr {[tkCanvasIndex %W] -1}]
     }
     bind $tag <Right> {
-        tkCanvasMoveTo %W [expr [tkCanvasIndex %W] +1]
+        tkCanvasMoveTo %W [expr {[tkCanvasIndex %W] +1}]
     }
     bind $tag <Up> {
         tkCanvasMoveTo %W [tkCanvasMoveLine %W -1]
@@ -72,7 +72,7 @@ proc tkCanvasBindings {tag} {
         tkCanvasMoveTo %W [tkCanvasBol %W]
     }
     bind $tag <Control-b> {
-        tkCanvasMoveTo %W [expr [tkCanvasIndex %W] -1]
+        tkCanvasMoveTo %W [expr {[tkCanvasIndex %W] -1}]
     }
     bind $tag <Control-d> {
         tkCanvasMod %W tkCanvasDeleteCharForward %W
@@ -81,7 +81,7 @@ proc tkCanvasBindings {tag} {
         tkCanvasMoveTo %W [tkCanvasEol %W]
     }
     bind $tag <Control-f> {
-        tkCanvasMoveTo %W [expr [tkCanvasIndex %W] +1]
+        tkCanvasMoveTo %W [expr {[tkCanvasIndex %W] +1}]
     }
     bind $tag <Control-k> {
         tkCanvasMod %W tkCanvasEmacsKillLine %W
@@ -157,7 +157,7 @@ proc tkCanvasMoveLine {w n} {
         set linelength [string length $line]
         if {$linelength >= $c} break
         incr l
-        incr c [expr -$linelength -1]
+        incr c [expr {-$linelength -1}]
     }
 
     # New line number
@@ -183,7 +183,7 @@ proc tkCanvasMoveWord {w n} {
         incr n -1
     }
     while {$n < 0} {
-        set p [string wordstart $v [expr $p - 1]]
+        set p [string wordstart $v [expr {$p - 1}]]
         incr n
     }
     return $p
@@ -193,7 +193,7 @@ proc tkCanvasBol {w} {
     set p [tkCanvasIndex $w]
     set v [$w itemcget [$w focus] -text]
     while {$p > 0} {
-        if {[string index $v [expr $p-1]] == "\n"} break
+        if {[string index $v [expr {$p-1}]] == "\n"} break
         incr p -1
     }
     return $p
@@ -219,7 +219,7 @@ proc tkCanvasDeleteCharBackward {w} {
     set i [$w focus]
     if [catch {$w dchars $i sel.first sel.last}] {
         set index [$w index $i insert]
-        if {$index > 0} {$w dchars $i [expr $index-1]}
+        if {$index > 0} {$w dchars $i [expr {$index-1}]}
     }
 }
 
@@ -236,7 +236,7 @@ proc tkCanvasEmacsKillLine {w} {
     if {$p == $e} {
         $w dchars [$w focus] $p $e
     } else {
-        $w dchars [$w focus] $p [expr $e-1]
+        $w dchars [$w focus] $p [expr {$e-1}]
     }
 }
 
@@ -244,7 +244,7 @@ proc tkCanvasDeleteWordBackward {w} {
     set p [tkCanvasIndex $w]
     set x [tkCanvasMoveWord $w -1]
     if {$x < $p} {
-        $w dchars [$w focus] $x [expr $p-1]
+        $w dchars [$w focus] $x [expr {$p-1}]
     }
 }
 
@@ -252,13 +252,13 @@ proc tkCanvasDeleteWordForward {w} {
     set p [tkCanvasIndex $w]
     set x [tkCanvasMoveWord $w +1]
     if {$x > $p} {
-        $w dchars [$w focus] $p [expr $x-1]
+        $w dchars [$w focus] $p [expr {$x-1}]
     }
 }
 
 proc tkCanvasOpenLine {w} {
     tkCanvasInsert $w \n
-    tkCanvasMoveTo $w [expr [tkCanvasIndex $w] -1]
+    tkCanvasMoveTo $w [expr {[tkCanvasIndex $w] -1}]
 }
 
 proc tkCanvasCutRegion {w} {

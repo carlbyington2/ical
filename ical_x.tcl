@@ -54,13 +54,13 @@ proc ical_tk_script {} {
 proc start_midnight_thread {} {
     set now [ical_time now]
     set split [ical_time split $now]
-    set offset [expr "([lindex $split 0]*60*60 +\
+    set offset [expr {([lindex $split 0]*60*60 +\
                        [lindex $split 1]*60 +\
-                       [lindex $split 2])"]
+                       [lindex $split 2])}]
 
     # Find time remaining today and schedule an event after that much time.
     # Note: the "after" command takes time in milliseconds.
-    after [expr (24*60*60 - $offset)*1000] {
+    after [expr {(24*60*60 - $offset)*1000}] {
         trigger fire midnight
         start_midnight_thread
     }

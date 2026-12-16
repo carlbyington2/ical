@@ -70,18 +70,18 @@ proc build_time_range {w gvar} {
 
 proc time_range_start {w value} {
     if {$value >= [$w.finish get]} {
-        set value [expr [$w.finish get] - 1]
+        set value [expr {[$w.finish get] - 1}]
         $w.start set $value
     }
-    $w.slabel config -text [time2text [expr $value*60]]
+    $w.slabel config -text [time2text [expr {$value*60}]]
 }
 
 proc time_range_finish {w value} {  
     if {$value <= [$w.start get]} {
-        set value [expr [$w.start get] + 1]
+        set value [expr {[$w.start get] + 1}]
         $w.finish set $value
     }
-    $w.flabel config -text [time2text [expr $value*60]]
+    $w.flabel config -text [time2text [expr {$value*60}]]
 }
 
 proc time_range_edit {w start finish } {

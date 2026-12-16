@@ -41,7 +41,7 @@ proc weekrepeat {leader item anchor} {
         eval [list $item weekdays] $list
         $item start $anchor
     } else {
-        $item dayrepeat [expr $ws_state(int)*7] $anchor
+        $item dayrepeat [expr {$ws_state(int)*7}] $anchor
         $item start $anchor
     }
     return 1

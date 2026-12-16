@@ -28,8 +28,8 @@ proc date2text_no_weekday {date} {
 # effects - Return unparsing of time.
 #           Time is number of minutes since midnight.
 proc time2text {time} {
-    set min [expr $time%60]
-    set hour [expr ($time/60) % 24]
+    set min [expr {$time%60}]
+    set hour [expr {($time/60) % 24}]
 
     set mer  ""
     if [cal option AmPm] {
@@ -52,7 +52,7 @@ proc time2text {time} {
 proc item2text {d item {header " * "} {indent "   "} {wrap 40}} {
     if [$item is appt] {
         set start [time2text [$item starttime $d]]
-        set finish [time2text [expr [$item starttime $d]+[$item length]]]
+        set finish [time2text [expr {[$item starttime $d]+[$item length]}]]
         set header "$header$start to $finish\n$indent"
     }
     
@@ -103,7 +103,7 @@ proc num2text {num} {
 
     # If second-last digit is not "1", then special case on the last digit.
     if {(($num/10)%10) != 1} {
-        switch -exact -- [expr $num%10] {
+        switch -exact -- [expr {$num%10}] {
             1 {set suff "st"}
             2 {set suff "nd"}
             3 {set suff "rd"}

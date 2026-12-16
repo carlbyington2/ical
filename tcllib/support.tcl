@@ -101,17 +101,17 @@ proc set_geometry {leader w g} {
     }
 
     if ![string compare $sx -] {
-        set x [expr [winfo screenwidth $w] - $x]
+        set x [expr {[winfo screenwidth $w] - $x}]
     }
     if ![string compare $sy -] {
-        set y [expr [winfo screenheight $w] - $y]
+        set y [expr {[winfo screenheight $w] - $y}]
     }
 
     if ![string compare $leader {}] {
         set leader $w
     }
-    set x [expr $x - [winfo vrootx $leader]]
-    set y [expr $y - [winfo vrooty $leader]]
+    set x [expr {$x - [winfo vrootx $leader]}]
+    set y [expr {$y - [winfo vrooty $leader]}]
     wm geometry $w +$x+$y
 }
 
@@ -136,16 +136,16 @@ proc dialog_run {leader window var {focuswin ""}} {
 
     # Center window over leader
     if {$leader == {}} {
-        set x [expr ([winfo screenwidth $window]-[winfo reqwidth $window])/2]
-        set y [expr ([winfo screenheight $window]-[winfo reqheight $window])/2]
+        set x [expr {([winfo screenwidth $window]-[winfo reqwidth $window])/2}]
+        set y [expr {([winfo screenheight $window]-[winfo reqheight $window])/2}]
         set_geometry $leader $window +$x+$y
     } else {
-        set lx [expr [winfo rootx $leader] + [winfo vrootx $leader]]
-        set ly [expr [winfo rooty $leader] + [winfo vrooty $leader]]
-        set x [expr $lx+[winfo width $leader]/2]
-        set y [expr $ly+[winfo height $leader]/2]
-        set x [expr $x-[winfo reqwidth $window]/2]
-        set y [expr $y-[winfo reqheight $window]/2]
+        set lx [expr {[winfo rootx $leader] + [winfo vrootx $leader]}]
+        set ly [expr {[winfo rooty $leader] + [winfo vrooty $leader]}]
+        set x [expr {$lx+[winfo width $leader]/2}]
+        set y [expr {$ly+[winfo height $leader]/2}]
+        set x [expr {$x-[winfo reqwidth $window]/2}]
+        set y [expr {$y-[winfo reqheight $window]/2}]
         wm geometry $window +$x+$y
     }
 
@@ -170,14 +170,14 @@ proc dialog_run {leader window var {focuswin ""}} {
 proc text_width {font text {pad 0}} {
     global font_cache
     text_cache_load $font $text
-    return [expr $font_cache(w:$font,$text) + 2*$pad]
+    return [expr {$font_cache(w:$font,$text) + 2*$pad}]
 }
 
 # effects -  Return height of "text" in "font".  Add "pad" on each side.
 proc text_height {font text {pad 0}} {
     global font_cache
     text_cache_load $font $text
-    return [expr $font_cache(h:$font,$text) + 2*$pad]
+    return [expr {$font_cache(h:$font,$text) + 2*$pad}]
 }
 
 # effects - Load cache with width and height of "text" rendered in "font".
@@ -193,8 +193,8 @@ proc text_cache_load {font text} {
     set b [$f bbox $i]
     $f delete $i
 
-    set font_cache(w:$font,$text) [expr [lindex $b 2] - [lindex $b 0] + 1]
-    set font_cache(h:$font,$text) [expr [lindex $b 3] - [lindex $b 1] + 1]
+    set font_cache(w:$font,$text) [expr {[lindex $b 2] - [lindex $b 0] + 1}]
+    set font_cache(h:$font,$text) [expr {[lindex $b 3] - [lindex $b 1] + 1}]
 }
 
 # effects - Return true iff specified font exists.

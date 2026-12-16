@@ -22,7 +22,7 @@ proc canvas_intersect_tags {c tag1 tag2 newtag} {
 # effects - Find beg-of-line that contains index "i" in canvas "c", item "x".
 proc canvas_linestart {c x i} {
     set t [lindex [$c itemconfigure $x -text] 4]
-    set p [expr [$c index $x $i]-1]
+    set p [expr {[$c index $x $i]-1}]
     while {($p >= 0) && ([string index $t $p] != "\n")} {
         incr p -1
     }

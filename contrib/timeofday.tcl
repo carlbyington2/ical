@@ -26,11 +26,11 @@ proc position_tod {al c} {
     set m4 [expr {4 * $scale}]
 
     set t [ical_time split [ical_time now]]
-    set m [expr [lindex $t 0]*60 + [lindex $t 1]]
-    set y [expr ($m * [$al line_height]) / 30]
+    set m [expr {[lindex $t 0]*60 + [lindex $t 1]}]
+    set y [expr {($m * [$al line_height]) / 30}]
     $c coords tod "${m2}m $y ${m4}m $y"
 
     # Schedule next firing (at minute boundary)
-    set msec [expr (60 - [ical_time second [ical_time now]])*1000]
+    set msec [expr {(60 - [ical_time second [ical_time now]])*1000}]
     after $msec position_tod $al $c
 }

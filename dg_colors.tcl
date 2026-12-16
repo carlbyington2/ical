@@ -28,7 +28,7 @@ proc get_colors {leader calname colors} {
         pack $f.demo -side top -fill x
         pack $f.but -side top -fill x
         update
-        $f.help configure -width [expr [winfo width $f]*0.9]
+        $f.help configure -width [expr {[winfo width $f]*0.9}]
         $f.demo configure -width [winfo width $f]
 
         bind $f <Control-c> {set gcolors(done) 0}

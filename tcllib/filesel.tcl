@@ -209,7 +209,7 @@ proc _fs_complete {n} {
     set str [$n.entry get]
 
     if [string match */ $str] {
-        set str [string range $str 0 [expr [string length $str]-2]]
+        set str [string range $str 0 [expr {[string length $str]-2}]]
     }
 
     set complete ""

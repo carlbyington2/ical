@@ -82,19 +82,19 @@ class DateEditor {name date view} {
     # Get heading dimensions
     set slot(hw) [text_width  [pref weekdayFont] "Wed" $slot(hpad)]
     set slot(hh) [text_height [pref weekdayFont] "Wed" $slot(vpad)]
-    $d configure -width [expr "$slot(hw)*7+4"] -height [expr "$slot(hh)*8"]
+    $d configure -width [expr {$slot(hw)*7+4}] -height [expr {$slot(hh)*8}]
 
-    set x [expr -$slot(hpad)]
+    set x [expr {-$slot(hpad)}]
     set y $slot(vpad)
 
     # Create monthdays
     foreach r {1 2 3 4 5 6} {
         foreach c {1 2 3 4 5 6 7} {
             $d create text\
-                [expr "$x+($c*$slot(hw))"]\
-                [expr "$y+(($r+1)*$slot(hh))"]\
+                [expr {$x+($c*$slot(hw))}]\
+                [expr {$y+(($r+1)*$slot(hh))}]\
                 -text "$r$c" -anchor ne\
-                -tags [list Day row$r col$c =[expr ($r-1)*7+$c]]\
+                -tags [list Day row$r col$c =[expr {($r-1)*7+$c}]]\
                 -fill [pref weekdayColor]\
                 -font [pref weekdayFont]
         }
@@ -172,7 +172,7 @@ method DateEditor reconfig {} {
     set col 1
     foreach w $wnames {
         set item [$d create text\
-                        [expr "$col*$slot(hw)-$slot(hpad)"] $slot(vpad)\
+                        [expr {$col*$slot(hw)-$slot(hpad)}] $slot(vpad)\
                         -text $w -anchor ne\
                         -tags [list Heading]\
                         -fill [pref weekdayColor]\
@@ -207,10 +207,10 @@ method DateEditor calc_hilite {} {
 
     # Redo hilite lists
     set first [date make 1 [date month $slot(date)] [date year $slot(date)]]
-    set last  [expr $first + [date monthsize $first] - 1]
+    set last  [expr {$first + [date monthsize $first] - 1}]
 
     hilite_loop cal {holiday always} $first $last d h {
-        $name.days addtag $h withtag =[expr [date monthday $d]+$slot(offset)]
+        $name.days addtag $h withtag =[expr {[date monthday $d]+$slot(offset)}]
     }
 
     canvas_intersect_tags $name.days holiday always holiday+always
@@ -246,9 +246,9 @@ method DateEditor load_month {} {
     $name.year.label configure -text $year
 
     set first [date make 1 $month $year]
-    set slot(offset) [expr [date weekday $first]-1]
+    set slot(offset) [expr {[date weekday $first]-1}]
     if [cal option MondayFirst] {
-        set slot(offset) [expr ($slot(offset)+6)%7]
+        set slot(offset) [expr {($slot(offset)+6)%7}]
     }
 
     de_monthdays cal $name.days $date
@@ -260,15 +260,15 @@ method DateEditor load_month {} {
 # effects - Set selection within month
 method DateEditor set_selection {} {
     # Set selection
-    set item =[expr [date monthday $slot(date)]+$slot(offset)]
+    set item =[expr {[date monthday $slot(date)]+$slot(offset)}]
 
     set name $slot(window)
     set coords [$name.days coords $item]
     $name.days coords marker\
-        [expr [lindex $coords 0]+$slot(hpad)]\
-        [expr [lindex $coords 1]]\
-        [expr [lindex $coords 0]-$slot(itemwidth)]\
-        [expr [lindex $coords 1]+$slot(itemheight)]
+        [expr {[lindex $coords 0]+$slot(hpad)}]\
+        [lindex $coords 1]\
+        [expr {[lindex $coords 0]-$slot(itemwidth)}]\
+        [expr {[lindex $coords 1]+$slot(itemheight)}]
 }
 
 # Bindings
@@ -281,7 +281,7 @@ method DateEditor day_select {} {
 
     foreach tag [lindex [$name.days itemconfigure current -tags] 4] {
         if [string match "=*" $tag] {
-            set day [expr [string range $tag 1 end]-$slot(offset)]
+            set day [expr {[string range $tag 1 end]-$slot(offset)}]
             if {($day < 1) || ($day > [date monthsize $slot(date)])} {
                 return
             }
@@ -310,7 +310,7 @@ method DateEditor set_date {date} {
             set slot(load) 1
         }
         set slot(callback) 1
-        set slot(pending) [expr $slot(pending)+1]
+        set slot(pending) [expr {$slot(pending)+1}]
         after 50 [list de_check $self]
     }
 }
@@ -325,7 +325,7 @@ proc de_check {obj} {
 }
 
 method DateEditor check {} {
-    set slot(pending) [expr $slot(pending)-1]
+    set slot(pending) [expr {$slot(pending)-1}]
     if {$slot(pending) > 0} {
         return
     }
