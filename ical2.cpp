@@ -292,11 +292,19 @@ void traverse_components(icalcomponent* comp, int depth) {
                             snprintf(freq, sizeof(freq), "ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
                         }
                     }
-                    if ((BY_LEN(recur, ICAL_BY_DAY, by_day) > 0) &&
-                        (BY_AT(recur, ICAL_BY_DAY, by_day, 0) != 0)) {
+                    else if ((BY_LEN(recur, ICAL_BY_DAY, by_day) > 0) &&
+                             (BY_AT(recur, ICAL_BY_DAY, by_day, 0) != 0)) {
+                        // BYDAY with an ordinal and no BYSETPOS, e.g.
+                        // BYDAY=2TH or BYDAY=-1TH.  With BYSETPOS the
+                        // ordinal comes from BYSETPOS (branch above).
                         // 2nd thursday every 2 months
                         // ComplexMonths 2 2 8/10/2026 Forward ByWeek 5
-                        int nth = BY_AT(recur, ICAL_BY_DAY, by_day, 0);
+                        // last thursday every 2 months
+                        // ComplexMonths 2 1 8/10/2026 Backward ByWeek 5
+                        // The BYDAY value encodes both the weekday and the
+                        // ordinal, so take the ordinal from get_weekdays().
+                        int nth = 0;
+                        std::string wdays = get_weekdays(recur, nth);
                         const char* direction;
                         if (nth > 0) {
                             direction = "Forward";
@@ -304,8 +312,7 @@ void traverse_components(icalcomponent* comp, int depth) {
                             direction = "Backward";
                             nth = 0 - nth;
                         }
-                        std::string wdays = get_weekdays(recur, nth);
-                        if (wdays.length() == 1) {
+                        if ((nth > 0) && (wdays.length() == 1)) {
                             // single day
                             snprintf(freq, sizeof(freq), "ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
                         }
