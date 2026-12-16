@@ -45,9 +45,10 @@ proc class {name arglist body} {
 
 # effects - Create subclass.
 #
-# Superclass constructor and destructor are NOT called by default.
-# The subclass constructor and destructor should call them explicitly
-# if necessary
+# The superclass constructor is NOT called by default.  The subclass
+# constructor should call it explicitly with "super constructor" if
+# necessary.  Superclass destructors are called automatically by
+# class_kill.
 proc subclass {name super arglist body} {
     # Make sure the super class is defined
     require $super

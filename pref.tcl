@@ -113,12 +113,6 @@ proc pref_init {} {
         option add Ical.Dayview.geometry $geometry
     }
 
-    # XXX People do not seem to like the motif-style popup behavior
-#    global tk_strictMotif
-#    if {!$tk_strictMotif} {
-#       bind Menubutton <Any-ButtonRelease-1> {tkMenuUnpost {}}
-#    }
-
     # Handle command line preferences
     global ical
     foreach pref $ical(prefs) {eval $pref}
@@ -189,7 +183,7 @@ proc pref_load_fonts {} {
     # Fixed fonts
     set ff fixed_fontfamilies
     set norm140fixed    [pref_findfont normal roman $size2 $ff]
-    set bold140fixed    [pref_findfont normal roman $size2 $ff]
+    set bold140fixed    [pref_findfont bold   roman $size2 $ff]
 
     # Set option database
     option add *weekdayFont             $norm140 startupFile
@@ -246,30 +240,28 @@ proc pref_update_scaling {} {
     set preference(itemPad)    [winfo pixels . "${ip}p"]
 }
 
-# Find font matching given specification
+# Find font matching given specification.  Use the first family in the
+# preference list $ff that is installed.  "font create" cannot be used to
+# test for that, because it accepts any family name and silently
+# substitutes another font for a family that is not installed.  If no
+# family in the list is installed, use the first one and let Tk choose a
+# substitute.
 proc pref_findfont {weight style size ff} {
     global preference
-    foreach family $preference($ff) {
-        set siz [expr {-round($size * [tk scaling])}]
-        set f "$family-$weight-$style-$siz"
-        if ![catch {set xx [font delete $f]}] {
-            #puts stderr "deleted font $f"
-            ;
-        } else {
-            #puts stderr "$f does not exist yet"
-            ;
-        }
-        if ![catch {set fname [font create $f -family $family -weight $weight -slant $style -size $siz]
-        }] {
-            #puts stderr "found $fname $f"
-            return $fname
-        } else {
-            #puts stderr "cannot find $f"
-            ;
+    set installed [font families]
+    set family [lindex $preference($ff) 0]
+    foreach f $preference($ff) {
+        if {[lsearch -exact -nocase $installed $f] >= 0} {
+            set family $f
+            break
         }
     }
-    # return default font
-    return fixed
+    set siz [expr {-round($size * [tk scaling])}]
+    set name "$family-$weight-$style-$siz"
+    # Delete any old version of this named font, so that a changed
+    # scaling or family is picked up
+    catch {font delete $name}
+    return [font create $name -family $family -weight $weight -slant $style -size $siz]
 }
 
 # effects - Find first legal color in named list and return it.

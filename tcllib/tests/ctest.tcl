@@ -28,16 +28,12 @@ method Stack pop {} {
 }
 
 subclass MultiStack Stack {} {
-    Stack::constructor $self
-}
-
-method MultiStack destructor {} {
-    Stack::destructor $self
+    super constructor
 }
 
 method MultiStack push {args} {
     foreach x $args {
-	Stack::push $self $x
+	super push $x
     }
 }
 

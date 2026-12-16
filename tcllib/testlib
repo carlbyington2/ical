@@ -1,12 +1,9 @@
 #!/bin/sh
 #
-# Test tcllib
-
-set kludge { ${1+"$@"}
-shift
-shift
-exec wish -f $0 ${1+"$@"}
-}
+# Test tcllib.  Run this from the tcllib directory.
+#
+# The next line restarts using wish9.0 \
+exec wish9.0 "$0" ${1+"$@"}
 
 # Initialization
 

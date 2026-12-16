@@ -1,4 +1,4 @@
-#!/usr/local/bin/tclsh
+#!/usr/bin/env tclsh9.0
 # Copyright (c) 1993 by Sanjay Ghemawat
 
 source class.tcl
