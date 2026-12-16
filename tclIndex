@@ -174,7 +174,7 @@ set auto_index(export_ics) [list source -encoding utf-8 [file join $dir ical2ics
 set auto_index(ical_no_tk_script) [list source -encoding utf-8 [file join $dir ical_text.tcl]]
 set auto_index(ical_tk_script) [list source -encoding utf-8 [file join $dir ical_x.tcl]]
 set auto_index(start_midnight_thread) [list source -encoding utf-8 [file join $dir ical_x.tcl]]
-set auto_index(bgerror) [list source -encoding utf-8 [file join $dir ical_x.tcl]]
+set auto_index(ical_bgerror) [list source -encoding utf-8 [file join $dir ical_x.tcl]]
 set auto_index(io_thread) [list source -encoding utf-8 [file join $dir io.tcl]]
 set auto_index(io_loop) [list source -encoding utf-8 [file join $dir io.tcl]]
 set auto_index(io_save) [list source -encoding utf-8 [file join $dir io.tcl]]

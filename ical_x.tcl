@@ -3,6 +3,9 @@
 # Startup script for X-based ical
 
 proc ical_tk_script {} {
+    # Report background errors with ical_bgerror
+    interp bgerror {} ical_bgerror
+
     # Parse arguments (some argument parsing has already been done
     # by startup.tcl)
     global argv ical
@@ -66,9 +69,11 @@ proc start_midnight_thread {} {
     }
 }
 
-# Handle background errors
-proc bgerror {message} {
-    global ical errorInfo
+# Handle background errors.  This is installed with "interp bgerror", so
+# it gets the error's return options and does not depend on the global
+# errorInfo, which may have been overwritten by the time it runs.
+proc ical_bgerror {message options} {
+    global ical
 
     # XXX Fairly stupid handling of unknown color errors
     if {[string match "unknown color name*" $message]} {
@@ -78,6 +83,7 @@ proc bgerror {message} {
         return
     }
 
-    set message "Ical Version $ical(version)\n\n$message\n\nTrace:\n$errorInfo"
+    set trace [dict get $options -errorinfo]
+    set message "Ical Version $ical(version)\n\n$message\n\nTrace:\n$trace"
     bug_notify $ical(mailer) $ical(author) $message
 }
