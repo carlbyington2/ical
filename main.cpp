@@ -21,6 +21,7 @@
  * as well to avoid depending on external files being installed correctly.
  */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <tcl.h>
@@ -140,8 +141,21 @@ static int app_init(Tcl_Interp* tcl) {
             exit(1);
         }
 
-        // Default tcl code
-        return Tcl_Eval(tcl, "ical_no_tk_script");
+        // Default tcl code.  ical_no_tk_script exits on success.  Do not
+        // return an error to Tcl_Main, because it would then fall into
+        // its interactive loop and wait for commands on standard input.
+        if (Tcl_Eval(tcl, "ical_no_tk_script") == TCL_ERROR) {
+            // Tcl ignores SIGPIPE, so writing to a closed pipe (for
+            // example "ical -show +30 | head") shows up as an EPIPE
+            // error.  Exit quietly in that case, like other filters.
+            const char* code = Tcl_GetVar2(tcl, "errorCode", NULL, TCL_GLOBAL_ONLY);
+            if ((code == NULL) || (strncmp(code, "POSIX EPIPE", 11) != 0)) {
+                const char* info = Tcl_GetVar2(tcl, "errorInfo", NULL, TCL_GLOBAL_ONLY);
+                fprintf(stderr, "%s\n", (info != NULL) ? info : Tcl_GetStringResult(tcl));
+            }
+            Tcl_Exit(1);
+        }
+        Tcl_Exit(0);
     }
 
     return TCL_OK;
