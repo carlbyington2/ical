@@ -46,7 +46,7 @@ libtime_a_SOURCES = time/Date.cpp time/Month.cpp time/Time.cpp time/WeekDay.cpp 
 
 libtypes_a_SOURCES = types/bitvec.cpp types/hashfuncs.cpp types/intset.cpp
 
-CLEANFILES = $(icallib_DATA) $(app_DATA)
+CLEANFILES = $(icallib_DATA)
 
 # cannot do it in configure, as libdir is not known there :(
 startup.tcl: startup.tcl.in
