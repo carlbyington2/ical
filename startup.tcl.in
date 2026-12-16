@@ -13,7 +13,7 @@ proc ical_init {} {
     }
 
     # Make sure there is "HOME" environment variable so that
-    # tilde expansion does not blow up.
+    # explicit tilde expansion with "file tildeexpand" does not fail.
     global env
     if ![info exists env(HOME)] {set env(HOME) "/"}
 

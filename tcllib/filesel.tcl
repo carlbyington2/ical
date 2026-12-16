@@ -76,8 +76,9 @@ proc _fs_canonicalize {n dir} {
     # Convert directory name to full file name
     if {$dir == ""} {set dir "/"}
     if {[string index $dir 0] == "~"} {
-        # Perform tilde expansion
-        catch {set dir [concat [file rootname $dir] [file extension $dir]]}
+        # Perform tilde expansion.  Tcl 9 no longer expands a leading
+        # "~" implicitly, so this has to be done explicitly.
+        catch {set dir [file tildeexpand $dir]}
     }
 
     set leader [string index $dir 0]
