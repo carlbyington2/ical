@@ -113,7 +113,7 @@ class Item {
     char const* GetLastModified() const { return last_modified.toISO8601(); }
     void SetLastModified(const char *x) { last_modified.fromISO8601(x); }
 
-    void SetUid(const char *x) { delete uid; uid = strdup(x); }
+    void SetUid(const char *x);
     // modifies - this
     // effects  - Sets uid to a copy of the specified value.
 

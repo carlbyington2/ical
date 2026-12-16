@@ -252,15 +252,14 @@ void Item::CopyTo(Item* item) const {
     }
 }
 
-#if 0
 void Item::SetUid(char const* u) {
     // Make a copy before deleting the old uid because the old uid and "u"
-    // may be aliases of the same string.
+    // may be aliases of the same string.  The uid is always allocated
+    // with new[] (see copy_string), and is released with delete [].
     char* new_uid = copy_string(u);
     delete [] uid;
     uid = new_uid;
 }
-#endif
 
 char const* Item::GetOption(char const* key) const {
     char const* val;
