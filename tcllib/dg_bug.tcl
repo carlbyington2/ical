@@ -128,7 +128,7 @@ proc bug_extract {} {
 
 proc bug_save {email text} {
     set msg {Select file to which message should be saved}
-    if {![get_file_name {} {File} $msg file]} return
+    if {![get_file_name {} $msg $msg file {} save]} return
 
     catch {
         set f [open $file w]

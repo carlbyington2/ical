@@ -163,6 +163,16 @@ proc dialog_run {leader window var {focuswin ""}} {
     update
 }
 
+# effects - Return the window to use as parent for a standard Tk dialog
+#           (tk_messageBox, tk_getOpenFile, ...) shown on behalf of <leader>.
+
+proc dialog_parent {leader} {
+    if {($leader ne {}) && [winfo exists $leader]} {
+        return [winfo toplevel $leader]
+    }
+    return .
+}
+
 #############################################################################
 # Font/color query routines
 

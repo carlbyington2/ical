@@ -39,20 +39,55 @@ proc dg_bug {} {
     expect {bug_notify cat foo "Test message"} {}
 }
 
+# The standard Tk dialogs are driven by pressing their buttons.  On X11
+# the message box is <parent>.__tk__messagebox with a button named after
+# each answer, and the file dialog is <parent>.__tk_filedialog.
+proc press_later {kind button} {
+    after 500 [list press_now $kind $button]
+}
+
+proc press_now {kind button} {
+    global leader
+    set p [dialog_parent $leader]
+    if {$p eq "."} {set p ""}
+    set w $p.$kind
+    if {$kind eq "__tk_filedialog"} {
+        set b $w.contents.f2.$button
+    } else {
+        set b $w.$button
+    }
+    if {[winfo exists $b] && [winfo ismapped $w]} {
+        $b invoke
+    } else {
+        after 100 [list press_now $kind $button]
+    }
+}
+
 proc dg_error {} {
     global leader
-    after 500 {set error_done 1}
+    press_later __tk__messagebox ok
     expect {error_notify $leader {This is a test} "Error Test"} {}
 }
 
 proc dg_file {} {
     global leader
-    after 500 {set file_done 0}
-    expect {get_file_name $leader "Test" "Testing file selector" fname /tmp/} 0
+    set f /tmp/ical_dg_test.cal
+    close [open $f w]
 
-    after 500 {set file_done 1}
-    expect {get_file_name $leader "Test" "Testing file selector" fname /tmp/} 1
-    expect {set fname} /tmp/
+    press_later __tk_filedialog cancel
+    expect {get_file_name $leader "Test" "Testing file selector" fname $f} 0
+
+    press_later __tk_filedialog ok
+    expect {get_file_name $leader "Test" "Testing file selector" fname $f} 1
+    expect {set fname} $f
+
+    set n /tmp/ical_dg_new.txt
+    file delete $n
+    press_later __tk_filedialog ok
+    expect {get_file_name $leader "Test" "Testing save selector" fname $n save} 1
+    expect {set fname} $n
+
+    file delete $f
 }
 
 proc dg_num {} {
@@ -77,21 +112,27 @@ proc dg_string {} {
 
 proc dg_yn {} {
     global leader
-    after 500 {set yn_done 0}
+    press_later __tk__messagebox cancel
     expect {yes_or_no $leader "Testing yes/no dialog"} 0
 
-    after 500 {set yn_done 1}
+    press_later __tk__messagebox ok
     expect {yes_or_no $leader "Testing yes/no dialog"} 1
+
+    press_later __tk__messagebox no
+    expect {yes_or_no $leader "Testing yes/no dialog" Yes No} 0
+
+    press_later __tk__messagebox yes
+    expect {yes_or_no $leader "Testing yes/no dialog" Yes No} 1
 }
 
 proc dg_ync {} {
     global leader
-    after 500 {set ync_done cancel}
+    press_later __tk__messagebox cancel
     expect {yes_no_cancel $leader "Testing yes/no/cancel dialog"} cancel
 
-    after 500 {set ync_done no}
+    press_later __tk__messagebox no
     expect {yes_no_cancel $leader "Testing yes/no/cancel dialog"} no
 
-    after 500 {set ync_done yes}
+    press_later __tk__messagebox yes
     expect {yes_no_cancel $leader "Testing yes/no/cancel dialog"} yes
 }

@@ -17,4 +17,3 @@ dg_string.tcl       Allow user to select a string
 dg_yn.tcl           Allow user to respond yes/no
 dg_ync.tcl          Allow user to respond yes/no/cancel
 dg_file.tcl         Allow user to select file
-filesel.tcl         File selection widget

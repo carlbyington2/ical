@@ -4,83 +4,33 @@
 #
 # Commands
 #
-#       get_file_name <leader> <title> <message> <var> [<init>]
+#       get_file_name <leader> <title> <message> <var> [<init>] [<mode>]
 #               Get file name from user.  The name is stored in <var>.
 #               Returns true iff user does not cancel operation.
+#               <init> is an initial directory or file name.  <mode>
+#               is "open" (default) to select an existing file, or
+#               "save" to select a file to write.  The standard Tk file
+#               dialog has no room for <message>; it is ignored.
 
-# Hidden global variables
-#
-#       file_done               Is file interaction finished
-
-set file_done 0
-
-proc get_file_name {leader title message var {init {}}} {
-    file_make
-
-    set result [file_interact $leader $title $message $init]
-    if {$result} {
-        upvar $var returnVar
-        set returnVar [fs_filename .file_dialog.box]
-    }
-    return $result
-}
-
-proc file_make {} {
-    global file_done
-    set f .file_dialog
-    if {[winfo exists $f]} return
-
-    toplevel $f -class Dialog
-    wm title $f Dialog
-    wm protocol $f WM_DELETE_WINDOW {set file_done 0}
-
-    frame $f.top -class Pane
-    frame $f.mid -class Pane
-
-    FileSelector $f.box
-    message $f.text -aspect 400 -text {Uninitialized message}
-    make_buttons $f.bot 1 {
-        {Cancel         {set file_done 0}}
-        {Okay           {set file_done 1}}
-    }
-
-    pack $f.text -in $f.top -side top -expand 1 -fill both -padx 5m -pady 5m
-    pack $f.box -in $f.mid -side top -expand 1 -padx 5m -pady 5m
-
-    pack $f.top -side top -expand 1 -fill both
-    pack $f.mid -side top -expand 1 -fill both
-    pack $f.bot -side top -expand 1 -fill both
-
-    bind $f <Control-c> {set file_done 0}
-    bind $f <Return> {set file_done 1}
-    bind $f.box.children <Double-Button-1> {file_done_check}
-
-    wm withdraw $f
-    update
-}
-
-proc file_interact {leader title message init} {
-    global file_done
-    set f .file_dialog
-
-    # Fix dialog contents
-    $f.text configure -text $message
-    wm title $f $title
+proc get_file_name {leader title message var {init {}} {mode open}} {
+    set opts [list -parent [dialog_parent $leader] -title $title]
     if {$init ne {}} {
-        fs_goto $f.box $init
+        catch {set init [file tildeexpand $init]}
+        if {[file isdirectory $init]} {
+            lappend opts -initialdir $init
+        } else {
+            lappend opts -initialdir [file dirname $init] -initialfile [file tail $init]
+        }
     }
 
-    # Run dialog
-    set file_done -1
-    dialog_run $leader $f file_done $f.box.entry
-
-    return $file_done
-}
-
-proc file_done_check {} {
-    global file_done
-
-    if {![file isdirectory [fs_filename .file_dialog.box]]} {
-        set file_done 1
+    if {$mode eq "save"} {
+        set name [tk_getSaveFile {*}$opts]
+    } else {
+        set name [tk_getOpenFile {*}$opts]
     }
+    if {$name eq ""} {return 0}
+
+    upvar $var returnVar
+    set returnVar $name
+    return 1
 }

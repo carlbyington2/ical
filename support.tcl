@@ -170,9 +170,10 @@ proc repeat_check {leader item date} {
         return "unnecessary"
     }
 
-    set result [yes_no_cancel $leader\
-                "This item repeats.  Should all occurrences be changed?"\
-                "Yes" "Just this one" "Cancel"]
+    set result [yes_no_cancel $leader [join {
+        {This item repeats.  Should all occurrences be changed?}
+        {Choose "No" to change just this occurrence.}
+    } "\n"]]
 
     if {$result == "cancel"} {return "cancel"}
     if {$result == "yes"} {
