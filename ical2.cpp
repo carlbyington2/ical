@@ -191,6 +191,19 @@ std::string get_weekdays(const struct icalrecurrencetype *recur, int& nth) {
     return wdays;
 }
 
+// true iff any BYDAY entry carries an ordinal, e.g. 2TH or -1TH
+bool byday_has_ordinal(const struct icalrecurrencetype *recur) {
+    for (int i=0; i<BY_LEN(recur, ICAL_BY_DAY, by_day); i++) {
+        if (icalrecurrencetype_day_position(BY_AT(recur, ICAL_BY_DAY, by_day, i)) != 0) return true;
+    }
+    return false;
+}
+
+// the weekday of dt in ical numbering, Sunday = 1 .. Saturday = 7
+std::string weekday_of(struct icaltimetype dt) {
+    return std::to_string(icaltime_day_of_week(dt));
+}
+
 void traverse_components(icalcomponent* comp, int depth) {
     if (!comp) return;
 
@@ -250,7 +263,15 @@ void traverse_components(icalcomponent* comp, int depth) {
                 if (recur->freq == ICAL_WEEKLY_RECURRENCE) {
                     int junk;
                     std::string wdays = get_weekdays(recur, junk);
-                    snprintf(freq, sizeof(freq), "WeekDays %s Months 1 2 3 4 5 6 7 8 9 10 11 12\n", wdays.c_str());
+                    // without BYDAY a weekly rule repeats on the weekday of DTSTART
+                    if (wdays.empty()) wdays = weekday_of(dt);
+                    if ((recur->interval > 1) && (wdays.find(' ') == std::string::npos)) {
+                        // a single weekday every n weeks
+                        snprintf(freq, sizeof(freq), "Days %s %d\n", firstday, 7 * recur->interval);
+                    }
+                    else {
+                        snprintf(freq, sizeof(freq), "WeekDays %s Months 1 2 3 4 5 6 7 8 9 10 11 12\n", wdays.c_str());
+                    }
                 }
                 if (recur->freq == ICAL_MONTHLY_RECURRENCE) {
                     if ((BY_LEN(recur, ICAL_BY_MONTH_DAY, by_month_day) > 0) &&
@@ -290,6 +311,26 @@ void traverse_components(icalcomponent* comp, int depth) {
                         else if (wdays.length() == 1) {
                             // single day
                             snprintf(freq, sizeof(freq), "ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
+                        }
+                    }
+                    else if ((BY_LEN(recur, ICAL_BY_DAY, by_day) > 0) &&
+                             !byday_has_ordinal(recur)) {
+                        // BYDAY without an ordinal, e.g. BYDAY=TH or
+                        // BYDAY=MO,WE: every such weekday of the month.
+                        // Every n months is representable as a set of
+                        // months when n divides 12.
+                        // every thursday every 2 months from december
+                        // WeekDays 5 Months 2 4 6 8 10 12
+                        int junk;
+                        std::string wdays = get_weekdays(recur, junk);
+                        int interval = (recur->interval > 1) ? recur->interval : 1;
+                        if (!wdays.empty() && ((12 % interval) == 0)) {
+                            std::string months;
+                            for (int k = 0; k < 12; k += interval) {
+                                if (!months.empty()) months += " ";
+                                months += std::to_string(((dt.month - 1 + k) % 12) + 1);
+                            }
+                            snprintf(freq, sizeof(freq), "WeekDays %s Months %s\n", wdays.c_str(), months.c_str());
                         }
                     }
                     else if ((BY_LEN(recur, ICAL_BY_DAY, by_day) > 0) &&
