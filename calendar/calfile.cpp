@@ -88,10 +88,10 @@ CalFile::CalFile(int ro, const char* name) {
 
 CalFile::~CalFile() {
     delete calendar;
-    delete fileName;
-    delete backupName;
-    delete tmpName;
-    delete dirName;
+    delete [] fileName;
+    delete [] backupName;
+    delete [] tmpName;
+    delete [] dirName;
 }
 
 void CalFile::Modified() {
