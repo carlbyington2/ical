@@ -20,6 +20,7 @@
 #include "calendar.h"
 #include "item.h"
 #include "dateeditor.h"
+#include "lexer.h"
 
 // libical 4 made recurrence rules reference counted (passed by pointer)
 // and the BY* rule parts dynamically sized arrays; these macros hide the
@@ -158,6 +159,16 @@ void output(const char *key) {
     printf("%s", key);
 }
 
+// Apply a native ical date specification, e.g. "Single 16/12/2026 End",
+// to the item by parsing it exactly as a "Dates [...]" entry in a
+// calendar file would be parsed.
+void set_dates(Item* item, const std::string& spec) {
+    charArray buf;
+    buf.concat(spec.c_str(), (int)spec.length());
+    Lexer lex(&buf);
+    item->Parse(&lex, "Dates");
+}
+
 int round(int v, int d) {
     int half = d / 2;
     return ((v + half) / d) * d;
@@ -227,26 +238,26 @@ void traverse_components(icalcomponent* comp, int depth) {
             char length[20];
             snprintf(length, sizeof(length), "%d", round(duration,15));
             // build dates from dtstart date and rrule
-            char dates[220];
+            std::string dates;
             if (have_rrule &&
                 ((recur->freq == ICAL_DAILY_RECURRENCE) ||
                  (recur->freq == ICAL_WEEKLY_RECURRENCE) ||
                  (recur->freq == ICAL_MONTHLY_RECURRENCE))) {
                 char freq[100]{};
                 if (recur->freq == ICAL_DAILY_RECURRENCE) {
-                    snprintf(freq, sizeof(freq), "[Days %s %d\n", firstday, recur->interval);
+                    snprintf(freq, sizeof(freq), "Days %s %d\n", firstday, recur->interval);
                 }
                 if (recur->freq == ICAL_WEEKLY_RECURRENCE) {
                     int junk;
                     std::string wdays = get_weekdays(recur, junk);
-                    snprintf(freq, sizeof(freq), "[Weekdays %s Months 1 2 3 4 5 6 7 8 9 10 11 12\n", wdays.c_str());
+                    snprintf(freq, sizeof(freq), "WeekDays %s Months 1 2 3 4 5 6 7 8 9 10 11 12\n", wdays.c_str());
                 }
                 if (recur->freq == ICAL_MONTHLY_RECURRENCE) {
                     if ((BY_LEN(recur, ICAL_BY_MONTH_DAY, by_month_day) > 0) &&
                         (BY_AT(recur, ICAL_BY_MONTH_DAY, by_month_day, 0) != 0)) {
                         // there may be multiple by_monthday entries, but we can
                         // only represent one
-                        snprintf(freq, sizeof(freq), "[Months %s %d\n", firstday, recur->interval);
+                        snprintf(freq, sizeof(freq), "Months %s %d\n", firstday, recur->interval);
                     }
                     if ((BY_LEN(recur, ICAL_BY_SET_POS, by_set_pos) > 0) &&
                         (BY_AT(recur, ICAL_BY_SET_POS, by_set_pos, 0) != 0)) {
@@ -274,11 +285,11 @@ void traverse_components(icalcomponent* comp, int depth) {
                         std::string wdays = get_weekdays(recur, junk);
                         if (wdays == "2 3 4 5 6") {
                             // working day m-f
-                            snprintf(freq, sizeof(freq), "[ComplexMonths %d %d %s %s ByWorkDay\n", recur->interval, nth, firstday, direction);
+                            snprintf(freq, sizeof(freq), "ComplexMonths %d %d %s %s ByWorkDay\n", recur->interval, nth, firstday, direction);
                         }
                         else if (wdays.length() == 1) {
                             // single day
-                            snprintf(freq, sizeof(freq), "[ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
+                            snprintf(freq, sizeof(freq), "ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
                         }
                     }
                     if ((BY_LEN(recur, ICAL_BY_DAY, by_day) > 0) &&
@@ -296,7 +307,7 @@ void traverse_components(icalcomponent* comp, int depth) {
                         std::string wdays = get_weekdays(recur, nth);
                         if (wdays.length() == 1) {
                             // single day
-                            snprintf(freq, sizeof(freq), "[ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
+                            snprintf(freq, sizeof(freq), "ComplexMonths %d %d %s %s ByWeek %s\n", recur->interval, nth, firstday, direction, wdays.c_str());
                         }
                     }
                 }
@@ -313,17 +324,18 @@ void traverse_components(icalcomponent* comp, int depth) {
                         snprintf(finish, sizeof(finish), "Finish %d/%d/%d\n", until.day, until.month, until.year);
                     }
                     std::string exclude = get_exdate(comp);
-                    snprintf(dates, sizeof(dates), "%s%s%s%s", freq, start, finish, exclude.c_str());
+                    dates = std::string(freq) + start + finish + exclude;
                 }
                 else {
                     // unknown recurrence type
-                    snprintf(dates, sizeof(dates), "[Single %d/%d/%d\n", dt.day, dt.month, dt.year);
+                    dates = "Single " + std::string(firstday) + "\n";
                 }
             }
             else {
                 // no recurrence rule
-                snprintf(dates, sizeof(dates), "[Single %d/%d/%d\n", dt.day, dt.month, dt.year);
+                dates = "Single " + std::string(firstday) + "\n";
             }
+            dates += "End";
             Item* item;
             if (duration > 0) {
                 item = new Appointment;
@@ -341,8 +353,8 @@ void traverse_components(icalcomponent* comp, int depth) {
                 output("Start", start);
                 output("Length", length);
                 output("Timezone", tzid.c_str());
-                output("Dates", dates);
-                output("End ]\n");
+                output("Dates", dates.c_str());
+                set_dates(item, dates);
             } else {
                 item = new Notice;
                 item->SetUid(uid);
@@ -352,8 +364,8 @@ void traverse_components(icalcomponent* comp, int depth) {
                 output("Uid", uid);
                 output("LastModified", dtstamp);
                 output("Contents", summary);
-                output("Dates", dates);
-                output(" End ]\n");
+                output("Dates", dates.c_str());
+                set_dates(item, dates);
             }
             if (kind == ICAL_VTODO_COMPONENT) {
                 item->SetTodo(1);
