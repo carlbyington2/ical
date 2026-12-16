@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <tcl.h>
 #include <tk.h>
 #include "ical.h"
@@ -208,8 +209,13 @@ int Ical_Init(Tcl_Interp* tcl) {
     Tcl_CreateCommand(tcl, "import_ics",   Cmd_Import_ICS,      NULL, NULL);
     Tcl_CreateCommand(tcl, "ical_expand_file_name", Cmd_ExpandFileName, 0, 0);
 
-    // Initialize ical stuff
-    if (Tcl_EvalFile(tcl, ICALLIBDIR "/startup.tcl") != TCL_OK)
+    // Initialize ical stuff.  $ICAL_LIBRARY overrides the installed
+    // library directory, for example to run the test suite against a
+    // staged install ("make check") before ical is installed.
+    const char* libdir = getenv("ICAL_LIBRARY");
+    if ((libdir == NULL) || (libdir[0] == '\0')) libdir = ICALLIBDIR;
+    std::string startup = std::string(libdir) + "/startup.tcl";
+    if (Tcl_EvalFile(tcl, startup.c_str()) != TCL_OK)
         return TCL_ERROR;
 
     if (Tcl_Eval(tcl, "ical_init") == TCL_ERROR)

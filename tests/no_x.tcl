@@ -6,5 +6,4 @@ init_tests
 cfile_tests
 copt_tests
 
-cleanup_tests
-exit 0
+finish_tests

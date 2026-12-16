@@ -7,12 +7,12 @@ proc cfile_tests {} {
     start_test "Calendar Files"
     run cfile1
     run cfile2
-    run cfile3
-    run cfile4
+    run_unprivileged cfile3
+    run_unprivileged cfile4
     run cfile5
     run cfile6
-    run cfile7
-    run cfile8
+    run_unprivileged cfile7
+    run_unprivileged cfile8
     run cfile9
     end_test
 }

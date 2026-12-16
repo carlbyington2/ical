@@ -11,7 +11,7 @@ icallib_DATA = $(builddir)/startup.tcl
 docdir = $(prefix)/share/doc/@PACKAGE_NAME@
 doc_DATA = @ICAL_DOC@
 
-EXTRA_DIST = ical2pdf startup.tcl.in COPYRIGHT.ORIG Makefile.am developer.tools
+EXTRA_DIST = ical2pdf startup.tcl.in COPYRIGHT.ORIG Makefile.am developer.tools tests
 dist_man1_MANS = doc/ical.man
 
 appdir = $(prefix)/share/applications
@@ -67,3 +67,28 @@ noinst_HEADERS = cal_tcl.h calendar/arrays.h calendar/calendar.h \
 		 types/Array.h types/basic.h types/bitvec.h types/hashfuncs.h \
 		 types/htable.h types/htable_p.h types/intset.h \
 		 types/ohashmap.h types/ohashset.h types/tablerep.h
+
+# "make check": install into a staging directory, add the test suite, and
+# run it there with ICAL_LIBRARY pointing at the staged library and HOME
+# at a scratch directory.  The dialog tests (tests/x.tcl) need an X
+# display and are only run when DISPLAY is set, e.g. under xvfb-run.
+CHECK_ROOT = $(abs_builddir)/check-root
+CHECK_LIB  = $(CHECK_ROOT)$(icallibdir)
+
+check-local: all
+	rm -rf $(CHECK_ROOT)
+	$(MAKE) $(AM_MAKEFLAGS) install DESTDIR=$(CHECK_ROOT)
+	cp -R $(srcdir)/tests $(CHECK_LIB)/
+	mkdir -p $(CHECK_ROOT)/home $(CHECK_ROOT)/run
+	cd $(CHECK_ROOT)/run && HOME=$(CHECK_ROOT)/home ICAL_LIBRARY=$(CHECK_LIB) \
+	    $(abs_builddir)/ical$(EXEEXT) -nodisplay -f $(CHECK_LIB)/tests/no_x.tcl </dev/null
+	if test -n "$$DISPLAY"; then \
+	    cd $(CHECK_ROOT)/run && HOME=$(CHECK_ROOT)/home ICAL_LIBRARY=$(CHECK_LIB) \
+	        $(abs_builddir)/ical$(EXEEXT) -f $(CHECK_LIB)/tests/x.tcl </dev/null; \
+	else \
+	    echo "DISPLAY is not set: skipping the dialog tests (tests/x.tcl)"; \
+	fi
+	rm -rf $(CHECK_ROOT)
+
+clean-local:
+	rm -rf $(CHECK_ROOT)
