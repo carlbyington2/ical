@@ -1,0 +1,205 @@
+name: Ubuntu release
+
+# Build ical the same way as the Fedora spec file (autotools %prep,
+# %configure, make, make install DESTDIR, %check), then package the
+# staged install as a .deb, install it and smoke test it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      TCLCONFIG: /usr/lib/x86_64-linux-gnu/tcl9.0
+      TKCONFIG: /usr/lib/x86_64-linux-gnu/tk9.0
+      BUILDROOT: ${{ github.workspace }}/buildroot
+    steps:
+      - name: checkout
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+
+      - name: 'Determine version and full version {ver}+{date}git{hash}.ubuntu'
+        id: version
+        run: |
+          echo '*** Determine version and full version {ver}+{date}git{hash}.ubuntu'
+          version=$(sed -n 's/^AC_INIT(\[ical\],\[\([^]]*\)\]).*/\1/p' configure.ac)
+          test -n "$version"
+          full_version="${version}.ubuntu"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "full_version=$full_version" >> "$GITHUB_OUTPUT"
+          echo "version $version, full version $full_version"
+
+      - name: Install build dependencies
+        run: |
+          # The Ubuntu equivalents of the BuildRequires in the Fedora spec file,
+          # plus libtommath-dev (Ubuntu's tkConfig.sh links with -ltommath),
+          # xvfb for the dialog tests and dpkg-dev for dpkg-buildflags,
+          # dpkg-shlibdeps and dpkg-deb
+          echo "*** sudo apt-get update"
+          sudo apt-get update
+          echo "*** sudo apt-get install build dependencies"
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake libtool \
+            make g++ \
+            tcl9.0-dev tk9.0-dev libtommath-dev \
+            libical-dev libicu-dev \
+            desktop-file-utils \
+            appstream-util \
+            xvfb xauth \
+            dpkg-dev
+
+      - name: Prepare (autotools, as in %prep)
+        run: |
+          echo "*** libtoolize, aclocal, autoheader, automake, autoconf"
+          libtoolize --copy --force
+          aclocal
+          autoheader
+          automake --add-missing
+          autoconf
+
+      - name: Configure (as in %conf)
+        run: |
+          # Ubuntu keeps tclConfig.sh and tkConfig.sh in separate directories
+          # and the Tcl/Tk headers in /usr/include/tcl9.0, so pass both config
+          # directories and add TCL_INCLUDE_SPEC to CPPFLAGS. dpkg-buildflags
+          # gives the distribution compiler flags, like $RPM_OPT_FLAGS.
+          echo "*** ./configure"
+          . "$TCLCONFIG/tclConfig.sh"
+          ./configure --prefix=/usr --libdir=/usr/lib \
+            --with-tclconfig="$TCLCONFIG" --with-tkconfig="$TKCONFIG" \
+            --with-rpmversion=${{ steps.version.outputs.version }} \
+            CPPFLAGS="$(dpkg-buildflags --get CPPFLAGS) $TCL_INCLUDE_SPEC" \
+            CXXFLAGS="$(dpkg-buildflags --get CXXFLAGS)" \
+            LDFLAGS="$(dpkg-buildflags --get LDFLAGS)"
+
+      - name: Build (as in %build)
+        run: |
+          echo "*** make"
+          make -j"$(nproc)"
+
+      - name: Install into the build root (as in %install)
+        run: |
+          echo "*** make install DESTDIR=$BUILDROOT"
+          rm -rf "$BUILDROOT"
+          make install DESTDIR="$BUILDROOT"
+          contrib="$BUILDROOT/usr/lib/ical/v${{ steps.version.outputs.version }}/contrib"
+          chmod 755 "$contrib/ical2zsh" "$contrib/icalweekly" "$contrib/oster_termine"
+
+      - name: Check (as in %check)
+        run: |
+          echo "*** desktop-file-validate"
+          desktop-file-validate "$BUILDROOT/usr/share/applications/ical.desktop"
+          echo "*** appstream-util validate-relax"
+          appstream-util validate-relax --nonet "$BUILDROOT/usr/share/metainfo/com.five-ten-sg.ical.metainfo.xml"
+          echo "*** xvfb-run -a make check"
+          xvfb-run -a make check
+
+      - name: Package to Ubuntu .deb file
+        id: deb
+        run: |
+          echo "*** Package to Ubuntu .deb file"
+          full_version=${{ steps.version.outputs.full_version }}
+          arch=$(dpkg --print-architecture)
+          mkdir -p build "$BUILDROOT/DEBIAN" debian
+          # dpkg-shlibdeps needs a debian/control file to read
+          printf 'Source: ical\n\nPackage: ical\nArchitecture: any\n' > debian/control
+          shlibs=$(dpkg-shlibdeps -O "$BUILDROOT/usr/bin/ical" | sed -n 's/^shlibs:Depends=//p')
+          rm -rf debian
+          size=$(du -sk --exclude=DEBIAN "$BUILDROOT" | cut -f1)
+          cat > "$BUILDROOT/DEBIAN/control" << EOF
+          Package: ical
+          Version: $full_version
+          Architecture: $arch
+          Maintainer: Carl Byington <carl@five-ten-sg.com>
+          Installed-Size: $size
+          Depends: $shlibs, python3-reportlab, hicolor-icon-theme
+          Recommends: evince
+          Section: utils
+          Priority: optional
+          Homepage: https://github.com/carlbyington2/ical
+          Description: X Window System based calendar program
+           ical is an X Window System based calendar program. ical will
+           create/edit/delete entries, create repeating entries, remind you about
+           upcoming appointments, print and list item occurrences, and allow
+           shared calendars between different users.
+          EOF
+          deb="build/ical_${full_version}_${arch}.deb"
+          dpkg-deb --root-owner-group --build "$BUILDROOT" "$deb"
+          echo "deb=$deb" >> "$GITHUB_OUTPUT"
+
+      - name: Inspect generated .deb contents
+        run: |
+          echo "*** dpkg-deb --info build/*.deb"
+          ls -al build/*.deb
+          dpkg-deb --info build/*.deb
+          echo "*** dpkg-deb --contents build/*.deb"
+          dpkg-deb --contents build/*.deb
+
+      - name: Install the .deb package for smoke tests
+        run: |
+          sudo apt-get install -y ./${{ steps.deb.outputs.deb }}
+
+      - name: Smoke test packaged application (import and list without a display)
+        run: |
+          echo "*** Smoke test one, import an iCalendar event and show it"
+          export HOME=$(mktemp -d)
+          cat > "$HOME/smoke.ics" << 'EOF'
+          BEGIN:VCALENDAR
+          VERSION:2.0
+          PRODID:-//ical//smoke test//EN
+          BEGIN:VEVENT
+          UID:smoke-test@ical
+          DTSTAMP:20260101T000000Z
+          DTSTART:20260115T100000
+          DTEND:20260115T110000
+          SUMMARY:Smoke test appointment
+          END:VEVENT
+          END:VCALENDAR
+          EOF
+          /usr/bin/ical -nodisplay -calendar "$HOME/smoke.cal" -importics < "$HOME/smoke.ics" > /dev/null
+          output=$(/usr/bin/ical -nodisplay -calendar "$HOME/smoke.cal" -date 15/1/2026 -show +1)
+          echo "$output"
+          echo "$output" | grep -q "Smoke test appointment"
+          echo "Imported appointment found in the -show listing"
+
+      - name: Smoke test packaged application (5s survival)
+        run: |
+          echo "*** Smoke test two, test it does not crash within 5 seconds"
+          export HOME=$(mktemp -d)
+          APP_BIN="/usr/bin/ical"
+
+          cleanup() {
+            if [ -n "${PID:-}" ]; then
+              kill -TERM -"$PID" 2>/dev/null || true
+              wait "$PID" 2>/dev/null || true
+              for _ in $(seq 1 50); do
+                kill -0 -"$PID" 2>/dev/null || break
+                sleep 0.1
+              done
+              kill -KILL -"$PID" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+
+          setsid xvfb-run -a "$APP_BIN" -calendar "$HOME/.calendar" &
+          PID=$!
+
+          sleep 5
+          if ! kill -0 "$PID" 2>/dev/null; then
+            wait "$PID" || EXIT_CODE=$?
+            echo "Packaged application exited prematurely with code: ${EXIT_CODE:-unknown}"
+            exit 1
+          fi
+          echo "Packaged Tk application started and is running cleanly (PID: $PID)"
+
+      - name: Upload Ubuntu .deb package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ical.${{ steps.version.outputs.full_version }}.amd64
+          retention-days: 2
+          path: build/*.deb
+          if-no-files-found: error
