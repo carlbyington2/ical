@@ -133,9 +133,16 @@ main(int argc, char* argv[]) {
 }
 
 static int app_init(Tcl_Interp* tcl) {
-    if (Tcl_Init(tcl) != TCL_OK) return TCL_ERROR;
-    if (have_tk && (Tk_Init(tcl) != TCL_OK)) return TCL_ERROR;
-    if (Ical_Init(tcl) != TCL_OK) return TCL_ERROR;
+    // If initialization fails (for example Tk cannot open the display,
+    // or finds no usable font), report the error and exit.  Returning
+    // TCL_ERROR would make Tcl_Main or Tk_Main print "application-specific
+    // initialization failed" and then keep running instead of exiting.
+    if ((Tcl_Init(tcl) != TCL_OK) ||
+        (have_tk && (Tk_Init(tcl) != TCL_OK)) ||
+        (Ical_Init(tcl) != TCL_OK)) {
+        print_error(tcl, TCL_ERROR);
+        Tcl_Exit(1);
+    }
 
     if (have_script) {
         // Run the "-f" script.  Do not return to Tcl_Main or Tk_Main,
