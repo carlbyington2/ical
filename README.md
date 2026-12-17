@@ -37,11 +37,11 @@ not been tested.
 
 To build from the source tarball, extract the files, then
 
-> libtoolize --copy --force
-> aclocal
-> autoheader
-> automake --add-missing
-> autoconf
-> ./configure --with-tclconfig=/usr/lib64
-> make
+> libtoolize --copy --force<br>
+> aclocal<br>
+> autoheader<br>
+> automake --add-missing<br>
+> autoconf<br>
+> ./configure<br>
+> make<br>
 > make install

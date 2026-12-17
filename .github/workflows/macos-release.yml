@@ -20,13 +20,13 @@ jobs:
       - name: checkout
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
 
-      - name: 'Determine version and full version {ver}+{date}git{hash}.macos'
+      - name: 'Determine version and full version {ver}.macos'
         id: version
         run: |
           echo '*** Determine version and full version {ver}+{date}git{hash}.macos'
           version=$(sed -n 's/^AC_INIT(\[ical\],\[\([^]]*\)\]).*/\1/p' configure.ac)
           test -n "$version"
-          full_version="${version}+$(date -u +%Y%m%d)git$(git rev-parse --short HEAD).macos"
+          full_version="${version}.macos"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "full_version=$full_version" >> "$GITHUB_OUTPUT"
           echo "version $version, full version $full_version"

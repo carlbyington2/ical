@@ -22,7 +22,7 @@ jobs:
       - name: checkout
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
 
-      - name: 'Determine version and full version {ver}+{date}git{hash}.ubuntu'
+      - name: 'Determine version and full version {ver}.ubuntu'
         id: version
         run: |
           echo '*** Determine version and full version {ver}+{date}git{hash}.ubuntu'
@@ -146,7 +146,8 @@ jobs:
       - name: Smoke test packaged application (import and list without a display)
         run: |
           echo "*** Smoke test one, import an iCalendar event and show it"
-          export HOME=$(mktemp -d)
+          HOME=$(mktemp -d)
+          export HOME
           cat > "$HOME/smoke.ics" << 'EOF'
           BEGIN:VCALENDAR
           VERSION:2.0
