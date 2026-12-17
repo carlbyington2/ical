@@ -31,8 +31,8 @@ AC_MSG_RESULT($rpmversion)
 # Find Tcl/Tk
 
 AS_MESSAGE([checking Tcl/Tk installation...])
-legal_tk_versions="9.0"
-legal_tcl_versions="9.0"
+legal_tk_versions="9.1 9.0"
+legal_tcl_versions="9.1 9.0"
 
 #### Find tclsh
 AC_ARG_WITH(tclsh,

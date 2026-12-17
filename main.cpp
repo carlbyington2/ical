@@ -5,6 +5,7 @@
  * Tk is used --
  *
  *      $DISPLAY in environment     Use Tk
+ *      macOS                       Use Tk (Aqua Tk does not use $DISPLAY)
  *      -display                    Use Tk
  *      -list                       Do not use Tk
  *      -show                       Do not use Tk
@@ -53,7 +54,14 @@ main(int argc, char* argv[]) {
     // command line.
 
     have_script = 0;
+#ifdef __APPLE__
+    // The native macOS (Aqua) Tk draws on the window server and does not
+    // use $DISPLAY, which is normally not set, so default to Tk there.
+    // Use -nodisplay where no window server is available (e.g. over ssh).
+    have_tk = 1;
+#else
     have_tk = (getenv("DISPLAY") != 0);
+#endif
 
     int i;
     for (i = 1; i < argc; i++) {
