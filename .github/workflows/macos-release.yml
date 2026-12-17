@@ -1,0 +1,187 @@
+name: macOS release
+
+# Build ical the same way as the Fedora spec file (autotools %prep,
+# %configure, make, make install DESTDIR, %check), using the Homebrew
+# Tcl/Tk (native Aqua), libical and ICU, then package the staged install
+# (prefix /usr/local) as a tarball, install it and smoke test it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      BUILDROOT: ${{ github.workspace }}/buildroot
+    steps:
+      - name: checkout
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+
+      - name: 'Determine version and full version {ver}+{date}git{hash}.macos'
+        id: version
+        run: |
+          echo '*** Determine version and full version {ver}+{date}git{hash}.macos'
+          version=$(sed -n 's/^AC_INIT(\[ical\],\[\([^]]*\)\]).*/\1/p' configure.ac)
+          test -n "$version"
+          full_version="${version}+$(date -u +%Y%m%d)git$(git rev-parse --short HEAD).macos"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "full_version=$full_version" >> "$GITHUB_OUTPUT"
+          echo "version $version, full version $full_version"
+
+      - name: Install build dependencies via Homebrew
+        run: |
+          # The Homebrew equivalents of the BuildRequires in the Fedora spec
+          # file. ICU comes in as a dependency of libical; it is keg-only,
+          # so find its prefix from the libical dependencies.
+          echo "*** brew install build dependencies"
+          brew update
+          brew install autoconf automake libtool tcl-tk libical \
+            desktop-file-utils appstream-glib
+          icu=$(brew deps --direct libical | grep '^icu4c' | head -1)
+          test -n "$icu"
+          {
+            echo "BREW_PREFIX=$(brew --prefix)"
+            echo "TCLTK=$(brew --prefix tcl-tk)"
+            echo "ICU=$(brew --prefix "$icu")"
+          } >> "$GITHUB_ENV"
+          echo "*** using $icu"
+
+      - name: Prepare (autotools, as in %prep)
+        run: |
+          # Homebrew installs libtoolize as glibtoolize
+          echo "*** glibtoolize, aclocal, autoheader, automake, autoconf"
+          glibtoolize --copy --force
+          aclocal
+          autoheader
+          automake --add-missing
+          autoconf
+
+      - name: Configure (as in %conf)
+        run: |
+          # Homebrew keeps tclConfig.sh and tkConfig.sh in $TCLTK/lib and the
+          # Tcl/Tk headers in $TCLTK/include/tcl-tk, so pass the config
+          # directory, tclsh, and TCL_INCLUDE_SPEC. Homebrew headers and
+          # libraries, and the keg-only ICU, are not on the default compiler
+          # paths. ICU needs C++17.
+          echo "*** ./configure"
+          . "$TCLTK/lib/tclConfig.sh"
+          ./configure --prefix=/usr/local \
+            --with-tclsh="$TCLTK/bin/tclsh$TCL_VERSION" \
+            --with-tclconfig="$TCLTK/lib" --with-tkconfig="$TCLTK/lib" \
+            --with-rpmversion=${{ steps.version.outputs.version }} \
+            CPPFLAGS="$TCL_INCLUDE_SPEC -I$BREW_PREFIX/include -I$ICU/include" \
+            CXXFLAGS="-O2 -g -std=gnu++17" \
+            LDFLAGS="-L$BREW_PREFIX/lib -L$ICU/lib"
+
+      - name: Build (as in %build)
+        run: |
+          echo "*** make"
+          make -j"$(sysctl -n hw.ncpu)"
+
+      - name: Install into the build root (as in %install)
+        run: |
+          echo "*** make install DESTDIR=$BUILDROOT"
+          rm -rf "$BUILDROOT"
+          make install DESTDIR="$BUILDROOT"
+          contrib="$BUILDROOT/usr/local/lib/ical/v${{ steps.version.outputs.version }}/contrib"
+          chmod 755 "$contrib/ical2zsh" "$contrib/icalweekly" "$contrib/oster_termine"
+
+      - name: Check (as in %check)
+        run: |
+          # The dialog tests (tests/x.tcl) drive Tk's own X11 dialogs; Aqua Tk
+          # uses native macOS dialogs, so make check skips them here (DISPLAY
+          # is not set).
+          echo "*** desktop-file-validate"
+          desktop-file-validate "$BUILDROOT/usr/local/share/applications/ical.desktop"
+          echo "*** appstream-util validate-relax"
+          appstream-util validate-relax --nonet "$BUILDROOT/usr/local/share/metainfo/com.five-ten-sg.ical.metainfo.xml"
+          echo "*** make check"
+          make check
+
+      - name: Package to macOS tarball
+        id: tarball
+        run: |
+          echo "*** Package to macOS tarball"
+          mkdir -p build
+          tarball="build/ical-${{ steps.version.outputs.full_version }}-$(uname -m).tar.gz"
+          tar -C "$BUILDROOT" -czf "$tarball" usr
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+
+      - name: Inspect generated tarball contents
+        run: |
+          echo "*** tar -tzvf build/*.tar.gz"
+          ls -al build/*.tar.gz
+          tar -tzvf build/*.tar.gz
+          echo "*** otool -L ical (the binary needs the Homebrew tcl-tk, libical and icu4c)"
+          otool -L "$BUILDROOT/usr/local/bin/ical"
+
+      - name: Install the tarball for smoke tests
+        run: |
+          sudo tar -C / -xzf ${{ steps.tarball.outputs.tarball }}
+          ls -al /usr/local/bin/ical*
+
+      - name: Smoke test packaged application (import and list without a display)
+        run: |
+          echo "*** Smoke test one, import an iCalendar event and show it"
+          HOME=$(mktemp -d)
+          export HOME
+          cat > "$HOME/smoke.ics" << 'EOF'
+          BEGIN:VCALENDAR
+          VERSION:2.0
+          PRODID:-//ical//smoke test//EN
+          BEGIN:VEVENT
+          UID:smoke-test@ical
+          DTSTAMP:20260101T000000Z
+          DTSTART:20260115T100000
+          DTEND:20260115T110000
+          SUMMARY:Smoke test appointment
+          END:VEVENT
+          END:VCALENDAR
+          EOF
+          /usr/local/bin/ical -nodisplay -calendar "$HOME/smoke.cal" -importics < "$HOME/smoke.ics" > /dev/null
+          output=$(/usr/local/bin/ical -nodisplay -calendar "$HOME/smoke.cal" -date 15/1/2026 -show +1)
+          echo "$output"
+          echo "$output" | grep -q "Smoke test appointment"
+          echo "Imported appointment found in the -show listing"
+
+      - name: Smoke test packaged application (5s survival)
+        run: |
+          echo "*** Smoke test two, test it does not crash within 5 seconds"
+          HOME=$(mktemp -d)
+          export HOME
+          APP_BIN="/usr/local/bin/ical"
+
+          cleanup() {
+            if [ -n "${PID:-}" ]; then
+              kill -TERM "$PID" 2>/dev/null || true
+              wait "$PID" 2>/dev/null || true
+              for _ in $(seq 1 50); do
+                kill -0 "$PID" 2>/dev/null || break
+                sleep 0.1
+              done
+              kill -KILL "$PID" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+
+          "$APP_BIN" -calendar "$HOME/.calendar" &
+          PID=$!
+
+          sleep 5
+          if ! kill -0 "$PID" 2>/dev/null; then
+            wait "$PID" || EXIT_CODE=$?
+            echo "Packaged application exited prematurely with code: ${EXIT_CODE:-unknown}"
+            exit 1
+          fi
+          echo "Packaged Tk application started and is running cleanly (PID: $PID)"
+
+      - name: Upload macOS release package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ical.${{ steps.version.outputs.full_version }}.arm64
+          retention-days: 2
+          path: build/*.tar.gz
+          if-no-files-found: error
